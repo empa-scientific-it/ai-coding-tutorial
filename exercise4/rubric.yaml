@@ -1,0 +1,243 @@
+exercise:
+  id: ex4
+  title: "Exercise 4 — Production Ready"
+  scenario: "This will be used company-wide. It must not crash, handle malicious input safely, and have a deployment story."
+  workspace: workspace4
+  start_command: "cd workspace4 && code ."
+
+learning_goals:
+  - term: "Input validation"
+    description: "Rejecting bad data at the boundary before it reaches your logic"
+  - term: "Sanitization"
+    description: "Cleaning up untrusted input so it can't cause unexpected behaviour"
+  - term: "Edge case"
+    description: "An unusual-but-valid input (empty file, max rows, zero steps…)"
+  - term: "Regression test"
+    description: "A test that stops a bug you already fixed from reappearing"
+  - term: "CI pipeline"
+    description: "Automated checks that run on every code push (lint, tests, build)"
+  - term: "Docker build"
+    description: "Packaging your app + its dependencies into a portable container image"
+  - term: "Environment (local vs prod)"
+    description: "Same code, different config: local uses .env, prod uses secrets manager"
+  - term: "Resource limits"
+    description: "Caps on file size / row count to prevent the server being overwhelmed"
+  - term: "Logging"
+    description: "Writing structured messages so you can debug production issues later"
+
+# Interactive API tester — shown when backend is expected to run on port 8001
+api_endpoints:
+  - label: "Health"
+    method: GET
+    url: "http://localhost:8001/health"
+    description: "Should return {\"status\": \"ok\"}"
+  - label: "Simulate (valid)"
+    method: POST
+    url: "http://localhost:8001/simulate"
+    body: '{"data": [[100.0, 200.0]], "steps": 5}'
+    description: "Valid request — should return 200 with results"
+  - label: "Simulate (invalid — too many steps)"
+    method: POST
+    url: "http://localhost:8001/simulate"
+    body: '{"data": [[100.0]], "steps": 99999}'
+    description: "Should be rejected — 422 Unprocessable Entity"
+
+steps:
+  - id: backend_running
+    title: "Backend Running on Port 8001"
+    description: "Start the hardened backend on port 8001 (separate from the ex3 dev server on 8000)."
+    hint: |
+      uvicorn backend.main:app --host 0.0.0.0 --port 8001 --reload
+    checks:
+      - port_open:
+          host: localhost
+          port: 8001
+
+  - id: input_validation
+    title: "Add Input Validation"
+    description: "Validate CSV input: check file size, row count cap, and that required columns exist. The API must reject out-of-range steps values."
+    hint: |
+      In your app or backend:
+        MAX_ROWS = 10_000
+        MAX_MB = 5
+        if uploaded.size > MAX_MB * 1024 * 1024:
+            st.error('File too large (max 5 MB)')
+            st.stop()
+        df = pd.read_csv(uploaded)
+        if len(df) > MAX_ROWS:
+            st.error(f'Too many rows (max {MAX_ROWS})')
+            st.stop()
+      For the API, use Pydantic Field constraints:
+        steps: int = Field(ge=1, le=10000)
+    checks:
+      - file_exists: workspace4/app.py
+      - code_contains:
+          file: workspace4/app.py
+          pattern: "MAX_ROWS"
+      - http_post:
+          url: "http://localhost:8001/simulate"
+          json:
+            data: [[100.0]]
+            steps: 99999
+          expected_status: 422
+
+  - id: error_handling
+    title: "Improve Error Handling"
+    description: "Wrap risky operations in try/except and show user-friendly error messages."
+    hint: |
+      try:
+          df = pd.read_csv(uploaded)
+      except Exception as e:
+          st.error(f'Could not parse CSV: {e}')
+          st.stop()
+    checks:
+      - file_exists: workspace4/app.py
+      - code_contains:
+          file: workspace4/app.py
+          pattern: "try:"
+
+  - id: edge_case_tests
+    title: "Write Edge Case Tests"
+    description: "Add tests for: empty CSV, oversized input, zero steps, invalid column types."
+    hint: |
+      In workspace4/tests/test_edge_cases.py:
+        def test_empty_dataframe():
+            df = pd.DataFrame()
+            # should return empty or raise ValueError, not crash with KeyError
+        def test_zero_steps():
+            df = pd.DataFrame({'value': [1.0, 2.0]})
+            result = run_simulation(df, steps=0)
+            assert result is not None
+    checks:
+      - dir_exists: workspace4/tests
+      - pytest: workspace4/tests
+
+  - id: dockerfile
+    title: "Create Dockerfile"
+    description: "Create workspace4/Dockerfile that builds and runs the app."
+    hint: |
+      Create workspace4/Dockerfile:
+        FROM python:3.12-slim
+        WORKDIR /app
+        COPY requirements.txt .
+        RUN pip install -r requirements.txt
+        COPY . .
+        EXPOSE 8501
+        CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    checks:
+      - file_exists: workspace4/Dockerfile
+      - code_contains:
+          file: workspace4/Dockerfile
+          pattern: "streamlit"
+
+  - id: deployment_docs
+    title: "Write deployment.md"
+    description: "Create workspace4/deployment.md with local and production run instructions."
+    hint: |
+      Create workspace4/deployment.md with sections:
+        ## Local
+        streamlit run app.py
+        ## Docker
+        docker build -t my-app .
+        docker run -p 8501:8501 my-app
+    checks:
+      - file_exists: workspace4/deployment.md
+      - markdown_contains:
+          file: workspace4/deployment.md
+          terms: [docker, streamlit]
+
+  - id: ci_config
+    title: "Add CI Configuration"
+    description: "Add a .github/workflows/ci.yml (or similar) that runs tests and lint."
+    hint: |
+      Create workspace4/.github/workflows/ci.yml:
+        name: CI
+        on: [push]
+        jobs:
+          test:
+            runs-on: ubuntu-latest
+            steps:
+              - uses: actions/checkout@v4
+              - run: pip install -r requirements.txt
+              - run: pytest tests/
+    checks:
+      - file_exists: workspace4/.github/workflows/ci.yml
+
+    hint: "Create workspace4/requirements.md mentioning 'csv', 'chart', and 'metrics'."
+    checks:
+      - file_exists: workspace4/requirements.md
+      - markdown_contains:
+          file: workspace4/requirements.md
+          terms: [csv, chart, metrics]
+
+  - id: app_created
+    title: "Create Streamlit App"
+    description: "Create workspace4/app.py that imports streamlit and pandas."
+    hint: "Create workspace4/app.py with: import streamlit as st; import pandas as pd"
+    checks:
+      - file_exists: workspace4/app.py
+      - python_import:
+          file: workspace4/app.py
+          module: streamlit
+      - python_import:
+          file: workspace4/app.py
+          module: pandas
+
+  - id: csv_upload
+    title: "CSV Upload Feature"
+    description: "Use st.file_uploader() in your app to let users upload a CSV file."
+    hint: "Add: uploaded = st.file_uploader('Upload CSV', type='csv')"
+    checks:
+      - file_exists: workspace4/app.py
+      - code_contains:
+          file: workspace4/app.py
+          pattern: "file_uploader"
+
+  - id: metrics
+    title: "Display Metrics"
+    description: "Show at least one metric using st.metric()."
+    hint: "Use st.metric('Total rows', len(df)) to show a key metric from the data."
+    checks:
+      - file_exists: workspace4/app.py
+      - code_contains:
+          file: workspace4/app.py
+          pattern: "st.metric"
+
+  - id: chart
+    title: "Display a Chart"
+    description: "Display a chart using st.line_chart, st.bar_chart, or st.area_chart."
+    hint: "Use st.bar_chart(df) or st.line_chart(df) to show the data visually."
+    checks:
+      - file_exists: workspace4/app.py
+      - code_contains:
+          file: workspace4/app.py
+          pattern: "chart"
+
+  - id: sidebar
+    title: "Add a Sidebar"
+    description: "Use st.sidebar to add at least one filter or control."
+    hint: "Add st.sidebar.selectbox() or st.sidebar.slider() for user controls."
+    checks:
+      - file_exists: workspace4/app.py
+      - code_contains:
+          file: workspace4/app.py
+          pattern: "st.sidebar"
+
+  - id: tests
+    title: "Write Tests"
+    description: "Create workspace4/tests/ with at least one pytest test."
+    hint: |
+      Create workspace4/tests/test_app.py with at least one test function.
+    checks:
+      - dir_exists: workspace4/tests
+      - pytest: workspace4/tests
+
+  - id: documentation
+    title: "Add Documentation"
+    description: "Create workspace4/README.md describing how to run your dashboard."
+    hint: "Create workspace4/README.md with setup and usage instructions."
+    checks:
+      - file_exists: workspace4/README.md
+      - markdown_not_contains:
+          file: workspace4/README.md
+          terms: [Replace this README.md with instructions for your workspace.]

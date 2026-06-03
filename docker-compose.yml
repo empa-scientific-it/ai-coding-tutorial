@@ -1,0 +1,74 @@
+services:
+  supervisor:
+    build: ./supervisor
+    ports:
+      - "10000:10000"
+    volumes:
+      - ./workspace1:/workspace1:rw
+      - ./workspace2:/workspace2:rw
+      - ./workspace3:/workspace3:rw
+      - ./workspace4:/workspace4:rw
+      - ./exercise1:/exercise1:ro
+      - ./exercise2:/exercise2:ro
+      - ./exercise3:/exercise3:ro
+      - ./exercise4:/exercise4:ro
+    environment:
+      - EXERCISE_COUNT=4
+      - PROJECT_ROOT=/
+    restart: unless-stopped
+
+  workspace1:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - ./workspace1:/workspace:rw
+    command: >
+      sh -c "pip install -r requirements.txt -q &&
+             streamlit run app.py --server.port 8501 --server.address 0.0.0.0"
+    ports:
+      - "8501:8501"
+    profiles:
+      - app
+    restart: unless-stopped
+
+  workspace2:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - ./workspace2:/workspace:rw
+    command: >
+      sh -c "pip install -r requirements.txt -q &&
+             streamlit run app.py --server.port 8502 --server.address 0.0.0.0"
+    ports:
+      - "8502:8502"
+    profiles:
+      - app
+    restart: unless-stopped
+
+  workspace3:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - ./workspace3:/workspace:rw
+    command: >
+      sh -c "pip install -r requirements.txt -q &&
+             streamlit run app.py --server.port 8503 --server.address 0.0.0.0"
+    ports:
+      - "8503:8503"
+    profiles:
+      - app
+    restart: unless-stopped
+
+  workspace4:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - ./workspace4:/workspace:rw
+    command: >
+      sh -c "pip install -r requirements.txt -q &&
+             streamlit run app.py --server.port 8504 --server.address 0.0.0.0"
+    ports:
+      - "8504:8504"
+    profiles:
+      - app
+    restart: unless-stopped

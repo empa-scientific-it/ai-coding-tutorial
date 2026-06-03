@@ -1,0 +1,89 @@
+# Step-level hints for the Vibecoding Training Platform.
+# These supplement the inline hints in rubric.yaml and can be
+# referenced by the API for richer guidance.
+
+requirements:
+  missing_file:
+    message: "workspace/requirements.md is missing"
+    suggestion: |
+      Create the file with content like:
+        # App Requirements
+        This app uploads a CSV file and runs a simulation, then displays a plot.
+  missing_terms:
+    message: "requirements.md doesn't mention all required concepts"
+    suggestion: "Make sure you include the words 'csv', 'simulation', and 'plot' in your requirements."
+
+app_created:
+  missing_file:
+    message: "workspace/app.py is missing"
+    suggestion: |
+      Create app.py:
+        import streamlit as st
+        st.title("My Simulation App")
+  missing_import:
+    message: "streamlit not imported"
+    suggestion: "Add 'import streamlit as st' at the top of app.py."
+
+csv_upload:
+  missing_uploader:
+    message: "No file_uploader found in app.py"
+    suggestion: |
+      Add:
+        uploaded = st.file_uploader("Upload a CSV file", type="csv")
+        if uploaded:
+            import pandas as pd
+            df = pd.read_csv(uploaded)
+
+simulation:
+  missing_function:
+    message: "run_simulation function not defined"
+    suggestion: |
+      Add this function to app.py:
+        def run_simulation(input_df, steps: int):
+            result = input_df.copy()
+            for _ in range(steps):
+                result = result * 1.05
+            return result
+
+plot_output:
+  missing_chart:
+    message: "No chart output found"
+    suggestion: |
+      After calling run_simulation, display results:
+        result = run_simulation(df, steps)
+        st.line_chart(result)
+
+tests:
+  missing_dir:
+    message: "workspace/tests/ directory not found"
+    suggestion: |
+      Create workspace/tests/test_simulation.py:
+        import pandas as pd
+        import sys, os
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+        from app import run_simulation
+
+        def test_run_simulation_returns_dataframe():
+            df = pd.DataFrame({"value": [1.0, 2.0, 3.0]})
+            result = run_simulation(df, steps=5)
+            assert result is not None
+            assert len(result) == len(df)
+  tests_failing:
+    message: "Tests are failing"
+    suggestion: "Read the error output above and fix the failing test or the function it tests."
+
+documentation:
+  missing_readme:
+    message: "workspace/README.md is missing"
+    suggestion: |
+      Create README.md with:
+        # My Simulation App
+        ## Setup
+        pip install streamlit pandas
+        ## Run
+        streamlit run app.py
+
+final:
+  general:
+    message: "Not all requirements are met yet"
+    suggestion: "Work through each incomplete step above — start from the top."

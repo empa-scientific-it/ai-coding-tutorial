@@ -1,0 +1,13 @@
+{
+  "name": "vibecoding-tutorial",
+  "version": "1.0.0",
+  "description": "Vibecoding Training Platform",
+  "scripts": {
+    "dev": "cd supervisor/app && uvicorn main:app --host 0.0.0.0 --port 10000 --reload",
+    "docker": "docker compose up --build",
+    "docker:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

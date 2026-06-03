@@ -1,0 +1,691 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibecoding Training Platform</title>
+  <style>
+    :root {
+      --bg:         #0f172a;
+      --surface:    #1e293b;
+      --surface-2:  #273548;
+      --border:     #334155;
+      --text:       #e2e8f0;
+      --muted:      #94a3b8;
+      --green:      #22c55e;
+      --green-dim:  rgba(34,197,94,.12);
+      --red:        #f87171;
+      --red-dim:    rgba(248,113,113,.12);
+      --blue:       #60a5fa;
+      --blue-dim:   rgba(96,165,250,.12);
+      --purple:     #a78bfa;
+      --purple-dim: rgba(167,139,250,.12);
+      --yellow:     #fbbf24;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: .65rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .logo { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+    .logo span { color: var(--blue); }
+    .header-right { display: flex; gap: .6rem; align-items: center; }
+    .conn-pill {
+      display: flex; align-items: center; gap: .4rem;
+      font-size: .75rem; color: var(--muted);
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 20px; padding: .25rem .65rem;
+    }
+    .conn-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); transition: background .3s; }
+    .conn-dot.live { background: var(--green); }
+    .btn { background: transparent; border: 1px solid var(--border); color: var(--muted);
+           border-radius: 6px; padding: .25rem .7rem; cursor: pointer; font-size: .75rem;
+           transition: color .15s, border-color .15s; }
+    .btn:hover { color: var(--text); border-color: var(--muted); }
+
+    /* ── Tab bar ──────────────────────────────────────────── */
+    .tab-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      padding: 0 1.5rem;
+      overflow-x: auto;
+      position: sticky; top: 44px; z-index: 20;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: none; border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--muted);
+      cursor: pointer; font-size: .85rem; font-weight: 500;
+      padding: .65rem 1.1rem;
+      transition: color .15s, border-color .15s;
+      white-space: nowrap;
+      display: flex; align-items: center; gap: .45rem;
+      flex-shrink: 0;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-badge {
+      font-size: .68rem; font-weight: 700;
+      padding: .12rem .42rem; border-radius: 10px;
+      background: var(--surface-2); color: var(--muted);
+    }
+    .tab-badge.done { background: var(--green-dim); color: var(--green); }
+
+    /* ── Page areas ───────────────────────────────────────── */
+    .page { display: none; max-width: 1060px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .page.active { display: block; }
+
+    /* ── Overview page ────────────────────────────────────── */
+    .welcome-card {
+      background: linear-gradient(135deg, rgba(96,165,250,.08) 0%, rgba(167,139,250,.06) 100%);
+      border: 1px solid rgba(96,165,250,.25);
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;
+    }
+    .welcome-icon { font-size: 2.2rem; flex-shrink: 0; margin-top: .1rem; }
+    .welcome-body { flex: 1; min-width: 220px; }
+    .welcome-title { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-bottom: .35rem; }
+    .welcome-sub   { color: var(--muted); line-height: 1.55; font-size: .85rem; }
+    .welcome-cmd-block { margin-top: 1rem; }
+    .welcome-cmd-label { font-size: .72rem; font-weight: 600; color: var(--blue);
+                         text-transform: uppercase; letter-spacing: .06em; margin-bottom: .4rem; }
+    .cmd-row {
+      display: flex; align-items: center; gap: .5rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: .5rem .75rem;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .82rem; color: var(--green); max-width: 380px;
+    }
+    .cmd-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .copy-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 5px; padding: .15rem .5rem; cursor: pointer; font-size: .72rem;
+      transition: color .15s, border-color .15s; flex-shrink: 0;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--muted); }
+    .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+    /* Overall progress bar */
+    .overall-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem 1.5rem;
+      margin-bottom: 1.75rem;
+      display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;
+    }
+    .overall-label { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+    .bar-wrap { flex: 1; min-width: 120px; background: var(--border); border-radius: 6px; height: 6px; overflow: hidden; }
+    .bar-fill { height: 6px; border-radius: 6px; background: linear-gradient(90deg,#22c55e,#4ade80); width: 0; transition: width .5s ease; }
+    .overall-count { font-size: .8rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+    /* Overview exercise grid */
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: .75rem; }
+    .overview-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem 1.25rem; cursor: pointer;
+      transition: border-color .2s, background .15s;
+    }
+    .overview-card:hover { background: var(--surface-2); border-color: var(--muted); }
+    .overview-card.all-done { border-color: rgba(34,197,94,.4); }
+    .ov-num {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 800;
+      background: var(--surface-2); color: var(--muted);
+      border: 1px solid var(--border); margin-bottom: .6rem;
+    }
+    .ov-num.done { background: var(--green-dim); color: var(--green); border-color: rgba(34,197,94,.3); }
+    .ov-title    { font-weight: 600; font-size: .88rem; margin-bottom: .2rem; }
+    .ov-scenario { font-size: .76rem; color: var(--muted); line-height: 1.4;
+                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ov-bar-row  { display: flex; align-items: center; gap: .5rem; margin-top: .7rem; }
+    .ov-bar-bg   { flex: 1; background: var(--border); border-radius: 4px; height: 4px; }
+    .ov-bar-fill { height: 4px; border-radius: 4px; background: var(--green); transition: width .4s; }
+    .ov-count    { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+
+    /* ── Exercise page ────────────────────────────────────── */
+    .ex-page-header { margin-bottom: 1.25rem; }
+    .ex-page-title   { font-size: 1.1rem; font-weight: 700; margin-bottom: .2rem; }
+    .ex-page-scenario { font-size: .85rem; color: var(--muted); }
+
+    /* Start command bar */
+    .ex-start-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .6rem 1rem;
+      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .ex-start-label { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+    .ex-cmd-row {
+      display: flex; align-items: center; gap: .5rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 5px; padding: .3rem .6rem;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .78rem; color: var(--green);
+    }
+
+    /* Rubric error banner */
+    .rubric-error-banner {
+      display: flex; align-items: flex-start; gap: .6rem;
+      padding: .65rem 1rem;
+      background: var(--red-dim); border: 1px solid rgba(248,113,113,.25);
+      border-radius: 8px; margin-bottom: 1.25rem;
+    }
+    .rubric-error-icon  { font-size: 1rem; flex-shrink: 0; margin-top: .1rem; }
+    .rubric-error-title { font-size: .78rem; font-weight: 700; color: var(--red); }
+    .rubric-error-detail {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .72rem; color: var(--red); opacity: .85;
+      white-space: pre-wrap; word-break: break-all;
+      margin-top: .2rem; max-height: 120px; overflow-y: auto;
+    }
+
+    /* Two-column layout */
+    .ex-columns { display: grid; grid-template-columns: 1fr 280px; gap: 1.25rem; }
+    @media (max-width: 700px) { .ex-columns { grid-template-columns: 1fr; } }
+
+    /* Progress bar above steps */
+    .ex-progress-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .75rem 1rem; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .ex-progress-label { font-size: .78rem; color: var(--muted); }
+    .ex-bar-wrap  { flex: 1; background: var(--border); border-radius: 4px; height: 5px; overflow: hidden; }
+    .ex-bar-fill  { height: 5px; border-radius: 4px; background: linear-gradient(90deg,#22c55e,#4ade80); width: 0; transition: width .5s ease; }
+    .ex-progress-count { font-size: .78rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+    /* Step items */
+    .col-heading {
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--muted); margin-bottom: .65rem;
+    }
+    .step-item {
+      border: 1px solid var(--border); border-left: 3px solid var(--border);
+      border-radius: 7px; margin-bottom: .45rem; overflow: hidden;
+      transition: border-left-color .2s;
+    }
+    .step-item.done       { border-left-color: var(--green); }
+    .step-item.todo       { border-left-color: var(--red); }
+    .step-item.step-error { border-left-color: var(--yellow); }
+    .step-row {
+      display: flex; align-items: flex-start; gap: .6rem;
+      padding: .55rem .8rem; cursor: pointer; user-select: none;
+    }
+    .step-row:hover { background: rgba(255,255,255,.02); }
+    .step-icon    { flex-shrink: 0; font-size: .85rem; margin-top: .05rem; }
+    .step-label   { flex: 1; min-width: 0; }
+    .step-title-text { font-weight: 500; font-size: .83rem; }
+    .step-desc-text  { font-size: .75rem; color: var(--muted); margin-top: .1rem; line-height: 1.4; }
+    .step-chevron { color: var(--border); font-size: .7rem; flex-shrink: 0; margin-top: .15rem; transition: transform .15s; }
+    .step-chevron.open { transform: rotate(180deg); }
+    .step-detail  { display: none; padding: 0 .8rem .7rem 2.2rem; border-top: 1px solid var(--border); }
+    .step-detail.open { display: block; }
+    .hint-pill {
+      background: var(--blue-dim); border: 1px solid rgba(96,165,250,.2);
+      border-radius: 6px; padding: .5rem .75rem;
+      font-size: .78rem; line-height: 1.5; white-space: pre-wrap;
+      margin: .55rem 0 .45rem;
+    }
+    .hint-pill-label { font-size: .68rem; font-weight: 700; color: var(--blue);
+                       text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25rem; }
+    .checks { display: flex; flex-direction: column; gap: .2rem; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: .4rem;
+      font-size: .76rem; color: var(--muted); line-height: 1.4;
+    }
+    .check-row.ok  { color: var(--green); }
+    .check-row.err { color: var(--red); }
+    .check-err-detail { font-size: .72rem; color: var(--red); opacity: .8; margin-top: .1rem; }
+
+    /* Goals column */
+    .goals-col {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.1rem; align-self: start;
+    }
+    .goal-list { display: flex; flex-direction: column; gap: .4rem; }
+    .goal-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-left: 3px solid var(--purple); border-radius: 6px; padding: .45rem .7rem;
+    }
+    .goal-term { font-size: .8rem; font-weight: 600; color: var(--purple); }
+    .goal-desc { font-size: .74rem; color: var(--muted); margin-top: .12rem; line-height: 1.4; }
+
+    /* ── API Tester ───────────────────────────────────────── */
+    .api-tester {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .85rem 1rem; margin-bottom: 1.25rem;
+    }
+    .api-tester-heading {
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--blue); margin-bottom: .65rem;
+    }
+    .api-probe-list { display: flex; flex-direction: column; gap: .5rem; }
+    .probe-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 7px; padding: .5rem .8rem;
+    }
+    .probe-header { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .probe-method {
+      font-size: .68rem; font-weight: 800; letter-spacing: .05em;
+      padding: .15rem .4rem; border-radius: 4px; flex-shrink: 0;
+    }
+    .probe-method.get  { background: rgba(34,197,94,.15);  color: var(--green); }
+    .probe-method.post { background: rgba(251,191,36,.15); color: var(--yellow); }
+    .probe-url  { font-family: "SFMono-Regular", Consolas, monospace; font-size: .78rem; color: var(--text); flex: 1; }
+    .probe-desc { font-size: .73rem; color: var(--muted); flex: 1; min-width: 120px; }
+    .probe-btn  {
+      font-size: .73rem; padding: .25rem .7rem; border-radius: 5px;
+      background: var(--blue-dim); color: var(--blue);
+      border: 1px solid rgba(96,165,250,.3);
+      cursor: pointer; transition: background .15s; flex-shrink: 0;
+    }
+    .probe-btn:hover { background: rgba(96,165,250,.2); }
+    .probe-btn:disabled { opacity: .5; cursor: default; }
+    .probe-response {
+      display: none; margin-top: .45rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 5px; padding: .4rem .65rem;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .74rem; white-space: pre-wrap; word-break: break-all;
+      max-height: 180px; overflow-y: auto; line-height: 1.45;
+    }
+    .probe-response.visible { display: block; }
+    .probe-status-ok   { color: var(--green); }
+    .probe-status-err  { color: var(--red); }
+    .probe-status-warn { color: var(--yellow); }
+
+    /* ── Loading / empty state ────────────────────────────── */
+    .loading { text-align: center; color: var(--muted); padding: 3rem 0; font-size: .85rem; }
+    .empty-state { text-align: center; padding: 4rem 1rem; color: var(--muted); }
+    .empty-state-icon  { font-size: 2.5rem; margin-bottom: .75rem; }
+    .empty-state-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: .4rem; }
+    .empty-state-sub   { font-size: .83rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎯 Vibecoding <span>Training Platform</span></div>
+  <div class="header-right">
+    <button class="btn" onclick="loadExercises()">↺ Refresh</button>
+    <div class="conn-pill">
+      <div class="conn-dot" id="conn-dot"></div>
+      <span id="conn-label">Connecting…</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-bar" id="tab-bar">
+  <button class="tab-btn active" id="tab-btn-home" onclick="switchTab('home')">🏠 Overview</button>
+  <!-- exercise tabs injected by JS -->
+</nav>
+
+<!-- ── Overview page ──────────────────────────────────── -->
+<div class="page active" id="page-home">
+  <div class="welcome-card">
+    <div class="welcome-icon">🎉</div>
+    <div class="welcome-body">
+      <div class="welcome-title">Supervisor is running!</div>
+      <div class="welcome-sub">
+        Work through the exercises in order. Each exercise has its own workspace folder.<br>
+        The dashboard updates live as you save files — no need to refresh manually.
+      </div>
+      <div class="welcome-cmd-block">
+        <div class="welcome-cmd-label">Get started with Exercise 1</div>
+        <div class="cmd-row">
+          <span class="cmd-text">cd workspace1 &amp;&amp; code .</span>
+          <button class="copy-btn" onclick="copyCmd('cd workspace1 && code .', this)">⧉ Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overall-bar">
+    <span class="overall-label">Total progress</span>
+    <div class="bar-wrap"><div class="bar-fill" id="overall-bar-fill"></div></div>
+    <span class="overall-count" id="overall-count">— / — steps</span>
+  </div>
+
+  <div class="overview-grid" id="overview-grid">
+    <div class="loading">Loading exercises…</div>
+  </div>
+</div>
+
+<!-- exercise pages injected into body by JS -->
+
+<script>
+  let ws;
+  let activeTab = 'home';
+  const openSteps = new Set();
+
+  /* ─── Tab switching ──────────────────────────────────── */
+  function switchTab(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const page = document.getElementById('page-' + id);
+    const btn  = document.getElementById('tab-btn-' + id);
+    if (page) page.classList.add('active');
+    if (btn)  btn.classList.add('active');
+    activeTab = id;
+  }
+
+  /* ─── WebSocket ──────────────────────────────────────── */
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/ws`);
+    ws.onopen = () => {
+      document.getElementById('conn-dot').classList.add('live');
+      document.getElementById('conn-label').textContent = 'Live';
+    };
+    ws.onclose = () => {
+      document.getElementById('conn-dot').classList.remove('live');
+      document.getElementById('conn-label').textContent = 'Reconnecting…';
+      setTimeout(connect, 3000);
+    };
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'all_exercises') render(msg.data);
+    };
+  }
+
+  async function loadExercises() {
+    try {
+      const res  = await fetch('/api/exercises');
+      const data = await res.json();
+      render(data);
+    } catch (err) {
+      console.error('Failed to load exercises:', err);
+    }
+  }
+
+  /* ─── Render ─────────────────────────────────────────── */
+  function render(exercises) {
+    exercises = exercises || [];
+
+    // Overall progress bar
+    let totalDone = 0, totalAll = 0;
+    exercises.forEach(ex => { totalDone += ex.completed; totalAll += ex.total; });
+    const pct = totalAll > 0 ? Math.round(totalDone / totalAll * 100) : 0;
+    document.getElementById('overall-bar-fill').style.width = pct + '%';
+    document.getElementById('overall-count').textContent =
+      exercises.length === 0 ? 'No exercises found' : `${totalDone} / ${totalAll} steps complete`;
+
+    // Overview grid
+    const grid = document.getElementById('overview-grid');
+    if (exercises.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-state-icon">📭</div>
+          <div class="empty-state-title">No exercise folders detected</div>
+          <div class="empty-state-sub">
+            The supervisor looks for <code>exercise1/rubric.yaml</code>, <code>exercise2/rubric.yaml</code>, …<br>
+            Make sure the exercise folders exist in the project root.
+          </div>
+        </div>`;
+    } else {
+      grid.innerHTML = exercises.map(ex => {
+        const epct   = ex.total > 0 ? Math.round(ex.completed / ex.total * 100) : 0;
+        const allDone = ex.completed === ex.total && ex.total > 0;
+        return `
+          <div class="overview-card ${allDone ? 'all-done' : ''}" onclick="switchTab('ex-${ex.num}')">
+            <div class="ov-num ${allDone ? 'done' : ''}">Ex${ex.num}</div>
+            <div class="ov-title">${esc(ex.title)}</div>
+            ${ex.scenario ? `<div class="ov-scenario">${esc(ex.scenario)}</div>` : ''}
+            <div class="ov-bar-row">
+              <div class="ov-bar-bg"><div class="ov-bar-fill" style="width:${epct}%"></div></div>
+              <span class="ov-count">${ex.completed}/${ex.total}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Build / update exercise tabs and pages
+    const tabBar = document.getElementById('tab-bar');
+    exercises.forEach(ex => {
+      const allDone = ex.completed === ex.total && ex.total > 0;
+      const tabId   = `ex-${ex.num}`;
+
+      // Tab button
+      let tabBtn = document.getElementById(`tab-btn-${tabId}`);
+      if (!tabBtn) {
+        tabBtn = document.createElement('button');
+        tabBtn.className = 'tab-btn';
+        tabBtn.id = `tab-btn-${tabId}`;
+        tabBtn.onclick = () => switchTab(tabId);
+        tabBar.appendChild(tabBtn);
+      }
+      const shortTitle = ex.title.replace(/^Exercise \d+\s*[—\-]\s*/, '');
+      tabBtn.innerHTML =
+        `Ex ${ex.num}: ${esc(shortTitle)}` +
+        ` <span class="tab-badge ${allDone ? 'done' : ''}">${ex.completed}/${ex.total}</span>`;
+      if (activeTab === tabId) tabBtn.classList.add('active');
+
+      // Page div
+      let page = document.getElementById(`page-${tabId}`);
+      if (!page) {
+        page = document.createElement('div');
+        page.className = 'page';
+        page.id = `page-${tabId}`;
+        document.body.appendChild(page);
+      }
+      page.innerHTML = exercisePageHTML(ex);
+      if (activeTab === tabId) page.classList.add('active');
+
+      // Restore open steps
+      ex.steps.forEach(s => {
+        const key = `${ex.num}-${s.id}`;
+        if (openSteps.has(key)) {
+          const d = document.getElementById(`step-detail-${key}`);
+          const c = document.getElementById(`step-chev-${key}`);
+          if (d) d.classList.add('open');
+          if (c) c.classList.add('open');
+        }
+      });
+    });
+  }
+
+  /* ─── Exercise page HTML ─────────────────────────────── */
+  function exercisePageHTML(ex) {
+    const pct     = ex.total > 0 ? Math.round(ex.completed / ex.total * 100) : 0;
+    const cmdVal  = ex.start_command || `cd ${ex.workspace} && code .`;
+    const cmdDisp = esc(cmdVal).replace(/&&/g, '&amp;&amp;');
+
+    const stepsHTML = ex.steps.length
+      ? ex.steps.map(s => stepHTML(ex.num, s)).join('')
+      : '<div style="color:var(--muted);font-size:.78rem;">No steps defined.</div>';
+
+    const goalsHTML = ex.learning_goals && ex.learning_goals.length
+      ? ex.learning_goals.map(g => `
+          <div class="goal-item">
+            <div class="goal-term">${esc(g.term)}</div>
+            ${g.description ? `<div class="goal-desc">${esc(g.description)}</div>` : ''}
+          </div>`).join('')
+      : '<div style="color:var(--muted);font-size:.78rem;">No goals defined yet.</div>';
+
+    const rubricErrorHTML = ex.rubric_error ? `
+      <div class="rubric-error-banner">
+        <span class="rubric-error-icon">⚠️</span>
+        <div>
+          <div class="rubric-error-title">Rubric problem</div>
+          <pre class="rubric-error-detail">${esc(ex.rubric_error)}</pre>
+        </div>
+      </div>` : '';
+
+    return `
+      <div class="ex-page-header">
+        <div class="ex-page-title">${esc(ex.title)}</div>
+        ${ex.scenario ? `<div class="ex-page-scenario">${esc(ex.scenario)}</div>` : ''}
+      </div>
+
+      <div class="ex-start-bar">
+        <span class="ex-start-label">Open workspace:</span>
+        <div class="ex-cmd-row">
+          <span>${cmdDisp}</span>
+          <button class="copy-btn" onclick="copyCmd('${cmdVal.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}', this)">⧉</button>
+        </div>
+      </div>
+
+      ${rubricErrorHTML}
+      ${apiTesterHTML(ex)}
+
+      <div class="ex-progress-bar">
+        <span class="ex-progress-label">Progress</span>
+        <div class="ex-bar-wrap"><div class="ex-bar-fill" style="width:${pct}%"></div></div>
+        <span class="ex-progress-count">${ex.completed} / ${ex.total} steps</span>
+      </div>
+
+      <div class="ex-columns">
+        <div class="steps-col">
+          <div class="col-heading">Steps</div>
+          ${stepsHTML}
+        </div>
+        <div class="goals-col">
+          <div class="col-heading">Learning Goals</div>
+          <div class="goal-list">${goalsHTML}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ─── Step HTML ──────────────────────────────────────── */
+  function stepHTML(exNum, step) {
+    const done  = step.status === 'complete';
+    const error = step.status === 'error';
+    const key   = `${exNum}-${step.id}`;
+
+    const checks = step.checks.map(c => `
+      <div class="check-row ${c.passed ? 'ok' : 'err'}">
+        <span>${c.passed ? '✓' : '✗'}</span>
+        <span>${esc(c.description)}${c.error ? `<div class="check-err-detail">${esc(c.error)}</div>` : ''}</span>
+      </div>`).join('');
+
+    const hintHTML = (!done && step.hint) ? `
+      <div class="hint-pill">
+        <div class="hint-pill-label">💡 Hint</div>
+        ${esc(step.hint)}
+      </div>` : '';
+
+    return `
+      <div class="step-item ${done ? 'done' : error ? 'step-error' : 'todo'}">
+        <div class="step-row" onclick="toggleStep('${key}')">
+          <span class="step-icon">${done ? '✅' : error ? '⚠' : '○'}</span>
+          <div class="step-label">
+            <div class="step-title-text">${esc(step.title)}</div>
+            ${step.description ? `<div class="step-desc-text">${esc(step.description)}</div>` : ''}
+          </div>
+          <span class="step-chevron" id="step-chev-${key}">▾</span>
+        </div>
+        <div class="step-detail" id="step-detail-${key}">
+          ${hintHTML}
+          <div class="checks">${checks}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ─── API Tester ─────────────────────────────────────── */
+  function apiTesterHTML(ex) {
+    if (!ex.api_endpoints || ex.api_endpoints.length === 0) return '';
+    const probes = ex.api_endpoints.map((ep, i) => {
+      const id          = `probe-${ex.num}-${i}`;
+      const methodClass = (ep.method || 'GET').toLowerCase();
+      const bodyArg     = ep.body
+        ? `'${ep.body.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'`
+        : 'null';
+      return `
+        <div class="probe-card">
+          <div class="probe-header">
+            <span class="probe-method ${methodClass}">${esc(ep.method || 'GET')}</span>
+            <span class="probe-url">${esc(ep.url)}</span>
+            ${ep.description ? `<span class="probe-desc">${esc(ep.description)}</span>` : ''}
+            <button class="probe-btn" id="${id}-btn"
+              onclick="probeEndpoint('${id}','${esc(ep.url)}','${esc(ep.method||'GET')}',${bodyArg})">
+              ▶ Test
+            </button>
+          </div>
+          <div class="probe-response" id="${id}-resp"></div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="api-tester">
+        <div class="api-tester-heading">🔌 Live API Tester</div>
+        <div class="api-probe-list">${probes}</div>
+      </div>`;
+  }
+
+  async function probeEndpoint(id, url, method, body) {
+    const btn  = document.getElementById(`${id}-btn`);
+    const resp = document.getElementById(`${id}-resp`);
+    btn.disabled = true;
+    btn.textContent = '…';
+    resp.className  = 'probe-response visible';
+    resp.textContent = 'Sending request…';
+    try {
+      const params = new URLSearchParams({ url, method });
+      if (body) params.set('body', body);
+      const r    = await fetch(`/api/probe?${params}`);
+      const data = await r.json();
+      let statusClass = data.ok ? 'probe-status-ok' : 'probe-status-err';
+      if (data.ok && data.status_code >= 400) statusClass = 'probe-status-warn';
+      const statusLine = data.status_code ? `HTTP ${data.status_code}` : 'No response';
+      let bodyText = data.body || '(empty)';
+      try { bodyText = JSON.stringify(JSON.parse(bodyText), null, 2); } catch (_) {}
+      resp.innerHTML = `<span class="${statusClass}">${statusLine}</span>\n${esc(bodyText)}`;
+    } catch (err) {
+      resp.innerHTML = `<span class="probe-status-err">Error: ${esc(String(err))}</span>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '▶ Test';
+    }
+  }
+
+  /* ─── Toggle step ────────────────────────────────────── */
+  function toggleStep(key) {
+    const detail = document.getElementById(`step-detail-${key}`);
+    const chev   = document.getElementById(`step-chev-${key}`);
+    if (!detail) return;
+    const isOpen = detail.classList.toggle('open');
+    chev.classList.toggle('open', isOpen);
+    isOpen ? openSteps.add(key) : openSteps.delete(key);
+  }
+
+  /* ─── Copy helper ────────────────────────────────────── */
+  function copyCmd(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ─── Boot ───────────────────────────────────────────── */
+  connect();
+  loadExercises();
+</script>
+</body>
+</html>

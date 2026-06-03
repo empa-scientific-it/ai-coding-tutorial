@@ -1,0 +1,192 @@
+exercise:
+  id: ex2
+  title: "Exercise 2 — Refactor & Fix Bugs"
+  scenario: "A teammate made v0.1 fast. It's fragile and messy. Make it maintainable without breaking the hidden debug feature."
+  workspace: workspace2
+  start_command: "cd workspace2 && code ."
+
+learning_goals:
+  - term: "Refactor"
+    description: "Restructuring existing code without changing its external behaviour"
+  - term: "Module / separation of concerns"
+    description: "Splitting code into files by responsibility: io.py, simulation.py, plots.py"
+  - term: "Bug"
+    description: "An error in logic that causes incorrect behaviour (vs. a crash)"
+  - term: "Stack trace"
+    description: "The chain of function calls shown when Python crashes — read it bottom-up"
+  - term: "Exception / try-except"
+    description: "Python's way of handling errors gracefully instead of crashing"
+  - term: "Unit test"
+    description: "A small automated check that one function works correctly"
+  - term: "pytest"
+    description: "The standard Python test runner — run with: pytest tests/"
+  - term: "Backwards compatibility"
+    description: "Keeping existing behaviour intact while improving internals"
+  - term: "how_to_modify.md"
+    description: "Documentation for future developers: where to add or change things"
+
+steps:
+  - id: architecture_doc
+    title: "Write Architecture Doc"
+    description: "Create workspace2/architecture.md describing how the app is split into modules."
+    hint: |
+      Create workspace2/architecture.md explaining:
+        - app.py: entry point
+        - src/io.py: file loading (CSV, images)
+        - src/simulation.py: run_simulation()
+        - src/plots.py: chart helpers
+    checks:
+      - file_exists: workspace2/architecture.md
+      - markdown_contains:
+          file: workspace2/architecture.md
+          terms: [simulation, io, app.py]
+
+  - id: module_io
+    title: "Extract src/io.py"
+    description: "Create workspace2/src/io.py with a load_images() function."
+    hint: |
+      Create src/__init__.py (empty) and src/io.py:
+        from pathlib import Path
+        def load_images(folder: str) -> list:
+            p = Path(folder)
+            if not p.exists():
+                return []
+            return [str(f) for f in p.iterdir() if f.suffix.lower() in ('.png','.jpg','.jpeg')]
+    checks:
+      - file_exists: workspace2/src/io.py
+      - function_exists:
+          file: workspace2/src/io.py
+          function: load_images
+
+  - id: module_simulation
+    title: "Extract src/simulation.py"
+    description: "Move run_simulation() into workspace2/src/simulation.py and fix the off-by-one bug."
+    hint: |
+      Create src/simulation.py:
+        import pandas as pd
+        GROWTH_RATE = 0.1
+        def run_simulation(df: pd.DataFrame, steps: int) -> pd.DataFrame:
+            result = df.select_dtypes(include='number').copy()
+            for _ in range(steps):   # was: range(steps - 1) — that's the bug
+                result = result * (1 + GROWTH_RATE)
+            return result
+    checks:
+      - file_exists: workspace2/src/simulation.py
+      - function_exists:
+          file: workspace2/src/simulation.py
+          function: run_simulation
+
+  - id: module_plots
+    title: "Extract src/plots.py"
+    description: "Move the duplicate plot function into workspace2/src/plots.py."
+    hint: |
+      Create src/plots.py:
+        import matplotlib.pyplot as plt
+        import pandas as pd
+        def make_plot(data: pd.DataFrame, title: str = 'Chart'):
+            fig, ax = plt.subplots(figsize=(8, 4))
+            for col in data.columns:
+                ax.plot(data[col], label=col)
+            ax.set_title(title); ax.legend()
+            return fig
+    checks:
+      - file_exists: workspace2/src/plots.py
+
+  - id: app_imports_src
+    title: "Refactor app.py to Use src/"
+    description: "Update workspace2/app.py to import from src instead of defining functions inline."
+    hint: |
+      In app.py replace inline function definitions with:
+        from src.io import load_images
+        from src.simulation import run_simulation
+        from src.plots import make_plot
+    checks:
+      - file_exists: workspace2/app.py
+      - code_contains:
+          file: workspace2/app.py
+          pattern: "from src."
+
+  - id: tests_pass
+    title: "Make Tests Pass"
+    description: "Fix both bugs so the pre-written tests in workspace2/tests/test_bugs.py pass."
+    hint: |
+      Run: pytest tests/
+      Bug 1 (crash): load_images must return [] for a missing folder — add an existence check.
+      Bug 2 (logic): run_simulation uses range(steps-1) — change to range(steps).
+    checks:
+      - dir_exists: workspace2/tests
+      - pytest: workspace2/tests
+
+  - id: hidden_feature
+    title: "Preserve the Debug Feature"
+    description: "The ?debug=1 URL parameter must still show intermediate simulation steps."
+    hint: |
+      Make sure app.py still contains the debug block:
+        if st.query_params.get("debug") == "1":
+            ...
+      Do NOT remove it during refactoring — the QA team uses it.
+    checks:
+      - code_contains:
+          file: workspace2/app.py
+          pattern: "debug"
+
+  - id: how_to_modify
+    title: "Write how_to_modify.md"
+    description: "Create workspace2/how_to_modify.md explaining where future developers add features."
+    hint: |
+      Create how_to_modify.md with at least one section like:
+        ## Adding a new simulation type
+        Edit src/simulation.py and add a new function...
+    checks:
+      - file_exists: workspace2/how_to_modify.md
+
+    description: "Create workspace2/requirements.md describing your CSV explorer app."
+    hint: "Create workspace2/requirements.md mentioning 'csv' and 'dataframe'."
+    checks:
+      - file_exists: workspace2/requirements.md
+      - markdown_contains:
+          file: workspace2/requirements.md
+          terms: [csv, dataframe]
+
+  - id: app_created
+    title: "Create Streamlit App"
+    description: "Create workspace2/app.py that imports streamlit and pandas."
+    hint: "Create workspace2/app.py with: import streamlit as st; import pandas as pd"
+    checks:
+      - file_exists: workspace2/app.py
+      - python_import:
+          file: workspace2/app.py
+          module: streamlit
+      - python_import:
+          file: workspace2/app.py
+          module: pandas
+
+  - id: csv_upload
+    title: "CSV Upload Feature"
+    description: "Use st.file_uploader() in your app to let users upload a CSV file."
+    hint: "Add a file uploader to app.py: uploaded = st.file_uploader('Upload CSV', type='csv')"
+    checks:
+      - file_exists: workspace2/app.py
+      - code_contains:
+          file: workspace2/app.py
+          pattern: "file_uploader"
+
+  - id: display_data
+    title: "Display the Data"
+    description: "Show the uploaded CSV as a dataframe using st.dataframe() or st.table()."
+    hint: "After reading the CSV with pd.read_csv(), call st.dataframe(df) to display it."
+    checks:
+      - file_exists: workspace2/app.py
+      - code_contains:
+          file: workspace2/app.py
+          pattern: "dataframe"
+
+  - id: documentation
+    title: "Add Documentation"
+    description: "Create workspace2/README.md describing how to run your app."
+    hint: "Create workspace2/README.md with setup instructions."
+    checks:
+      - file_exists: workspace2/README.md
+      - markdown_not_contains:
+          file: workspace2/README.md
+          terms: [Replace this README.md with instructions for your workspace.]

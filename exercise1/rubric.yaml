@@ -1,0 +1,170 @@
+exercise:
+  id: ex1
+  title: "Exercise 1 — Data Explorer"
+  scenario: "Create a lightweight internal tool to explore uploaded CSV data and images."
+  workspace: workspace1
+  start_command: "cd workspace1 && code ."
+
+learning_goals:
+  - term: "Python module"
+    description: "A .py file that can be imported by other code"
+  - term: "import"
+    description: "Bringing external libraries into your script (e.g. import streamlit as st)"
+  - term: "Streamlit"
+    description: "Python library that turns scripts into interactive web apps"
+  - term: "UI component"
+    description: "An interactive element: button, slider, uploader, chart…"
+  - term: "CSV"
+    description: "Comma-separated values — the most common tabular data format"
+  - term: "DataFrame"
+    description: "A table of data in pandas; rows × columns, like a spreadsheet in code"
+  - term: "Plot / chart"
+    description: "A visual representation of data (line chart, bar chart, scatter…)"
+  - term: "README"
+    description: "The first file anyone reads: how to install and run the project"
+  - term: "requirements.md"
+    description: "Documents what the app must do; your contract before writing code"
+
+steps:
+  - id: app_created
+    title: "Create the Streamlit App"
+    description: "Create workspace1/app.py that imports streamlit."
+    hint: |
+      Create workspace1/app.py and start with:
+        import streamlit as st
+        st.title('Data Explorer')
+    checks:
+      - file_exists: workspace1/app.py
+      - python_import:
+          file: workspace1/app.py
+          module: streamlit
+
+  - id: title_set
+    title: "Set a Page Title"
+    description: "Call st.title() with a non-empty string in your app."
+    hint: "Add st.title('Data Explorer') to your app.py."
+    checks:
+      - file_exists: workspace1/app.py
+      - code_contains:
+          file: workspace1/app.py
+          pattern: "st.title"
+
+  - id: image_display
+    title: "Display Images"
+    description: "Use st.image() to display at least one image from workspace1/images/."
+    hint: |
+      Add something like:
+        from pathlib import Path
+        for img in Path('images').glob('*.png'):
+            st.image(str(img))
+    checks:
+      - file_exists: workspace1/app.py
+      - code_contains:
+          file: workspace1/app.py
+          pattern: "st.image"
+
+  - id: csv_upload
+    title: "CSV Upload Feature"
+    description: "Use st.file_uploader() so users can upload a CSV file."
+    hint: "Add: uploaded = st.file_uploader('Upload CSV', type='csv')"
+    checks:
+      - file_exists: workspace1/app.py
+      - code_contains:
+          file: workspace1/app.py
+          pattern: "file_uploader"
+
+  - id: display_data
+    title: "Display the Data"
+    description: "Show the uploaded CSV as a table using st.dataframe()."
+    hint: |
+      After reading the CSV:
+        df = pd.read_csv(uploaded)
+        st.dataframe(df)
+    checks:
+      - file_exists: workspace1/app.py
+      - code_contains:
+          file: workspace1/app.py
+          pattern: "dataframe"
+
+  - id: plot_output
+    title: "Show a Chart"
+    description: "Render at least one chart (st.line_chart, st.bar_chart, or st.pyplot)."
+    hint: "After loading the CSV: st.line_chart(df) or st.bar_chart(df)"
+    checks:
+      - file_exists: workspace1/app.py
+      - code_contains:
+          file: workspace1/app.py
+          pattern: "chart"
+
+  - id: requirements_file
+    title: "Write Requirements"
+    description: "Create workspace1/requirements.md describing what your app does. Mention csv, plot, and images."
+    hint: |
+      Create workspace1/requirements.md with a description that includes 'csv', 'plot', and 'images'.
+    checks:
+      - file_exists: workspace1/requirements.md
+      - markdown_contains:
+          file: workspace1/requirements.md
+          terms: [csv, plot, images]
+
+  - id: documentation
+    title: "Document How to Run"
+    description: "Create workspace1/README.md with instructions including 'streamlit run app.py'."
+    hint: |
+      Create workspace1/README.md:
+        # Data Explorer
+        ## Run
+        streamlit run app.py
+    checks:
+      - file_exists: workspace1/README.md
+      - markdown_contains:
+          file: workspace1/README.md
+          terms: ["streamlit run app.py"]
+      - markdown_not_contains:
+          file: workspace1/README.md
+          terms: ["Replace this README.md with instructions for your workspace."]
+
+    description: "Create workspace1/app.py that imports streamlit."
+    hint: "Create workspace1/app.py and start with: import streamlit as st  — then add st.title('My App')"
+    checks:
+      - file_exists: workspace1/app.py
+      - python_import:
+          file: workspace1/app.py
+          module: streamlit
+
+  - id: title_set
+    title: "Set a Page Title"
+    description: "Call st.title() with a non-empty string in your app."
+    hint: "Add st.title('Hello, World!') or any title you like to your app.py."
+    checks:
+      - file_exists: workspace1/app.py
+      - code_contains:
+          file: workspace1/app.py
+          pattern: "st.title"
+
+  - id: write_text
+    title: "Display Text"
+    description: "Use st.write() or st.markdown() to display some text."
+    hint: "Add st.write('Welcome to my app!') anywhere in your app.py."
+    checks:
+      - file_exists: workspace1/app.py
+      - code_contains:
+          file: workspace1/app.py
+          pattern: "st.write"
+
+  - id: requirements_file
+    title: "Create requirements.md"
+    description: "Create workspace1/requirements.md describing what your app does."
+    hint: "Create workspace1/requirements.md with a short description of your app."
+    checks:
+      - file_exists: workspace1/requirements.md
+
+  - id: documentation
+    title: "Add Documentation"
+    description: "Create workspace1/README.md describing how to run your app."
+    hint: "Create workspace1/README.md with setup instructions."
+    checks:
+      - file_exists: workspace1/README.md
+      - markdown_not_contains:
+          file: workspace1/README.md
+          terms: [Replace this README.md with instructions for your workspace.]
