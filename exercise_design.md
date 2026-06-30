@@ -1,6 +1,6 @@
 ***
 
-# Curriculum: Exercises 0 → 4
+# Curriculum: Exercises 1 & 2
 
 ## Structure Principle (applies to all exercises)
 
@@ -8,311 +8,139 @@ Learners always produce the same core artifacts (your supervisor checks them):
 
 * `requirements.md`
 * `README.md`
-* `architecture.md` (from Ex2 onwards, light in Ex1)
-* `how_to_modify.md` (from Ex2 onwards)
-* working app code (`app.py`, `src/…`)
-* tests (`tests/…`, from Ex2 onwards)
-* `deployment.md` (from Ex4 onwards)
+* working code (HTML or Python app)
 
 This creates repeatable habits.
 
 ***
 
-# 🧪 Exercise 0 — Setup & Vibecoding Fundamentals (No “real app” yet)
+# 🧪 Exercise 1 — Static HTML: "Lab Equipment Dashboard"
 
 ## 🎯 Theme
 
-**Tooling + Prompting + Running software** in multiple ways.
-
-## 🧩 Scenario (feels real)
-
-> “You joined a team. You need to get productive today: clone repo, run services, debug setup issues, and use AI tools effectively.”
-
-## ✅ Tasks (hands-on, but safe)
-
-Learners must:
-
-1. **Run the platform** using at least two methods:
-   * `docker compose up`
-   * and one of:
-     * `npm run dev`
-     * direct python (`uvicorn …` / `streamlit run …`) depending on your design
-
-2. Create `workspace/setup_notes.md` that includes:
-   * what commands they ran
-   * what worked / what failed
-   * how they fixed it
-   * their IDE setup (VS Code/PyCharm) + extensions
-
-3. Complete a small “prompting lab”:
-   * write 3 prompts and outcomes in `workspace/prompting.md`
-   * e.g. “scaffold streamlit app”, “add csv upload”, “explain error trace”
-
-4. Minimal “hello check” script:
-   * `workspace/hello.py` prints something and reads an env var
-
-## 🧠 Terminology taught
-
-* IDE, CLI/terminal, environment variables
-* repo, clone, run command
-* Docker, Docker Compose, service, port
-* logs, stdout/stderr
-* prompt, iteration, context window (conceptual), constraints
-
-## 🧪 System-testable milestones
-
-Supervisor can verify:
-
-* `workspace/setup_notes.md` exists and contains keywords:
-  * `docker compose` + `localhost:10000` + `port`
-* `workspace/prompting.md` has at least 3 sections (Prompt / Result / Reflection)
-* `workspace/hello.py` runs successfully (supervisor runs it)
-* Optional “run mode badge”: learner toggles a config file like:
-  * `workspace/run_modes.json` containing `{ "usedDocker": true, "usedNpm": true }`
-
-> **Goal:** Ex0 makes learners comfortable with the environment and feedback loop before they build anything.
-
-***
-
-# 🧪 Exercise 1 — Greenfield MVP: “Data Explorer”
-
-## 🎯 Theme
-
-**Build from scratch** (confidence builder).
+**Requirements gathering + HTML/CSS basics** (first contact with building a UI).
 
 ## 🧩 Scenario
 
-> “Create a lightweight internal tool to explore uploaded CSV data and provided images.”
-
-## ✅ Tasks
-
-From an empty-ish `workspace/` they create:
-
-* `requirements.md` (functional + non-functional)
-* `README.md` (how to run + how to use)
-* minimal `architecture.md` (very light: modules + data flow)
-* Streamlit app (`app.py`) that:
-  * displays images from `workspace/images/`
-  * uploads CSV
-  * shows table
-  * shows at least one plot
-
-## 🧠 Terminology taught
-
-* Python, script, module, import
-* Streamlit, UI, component
-* CSV, parsing, dataframe (if you introduce pandas)
-* frontend (conceptual), app lifecycle
-
-## 🧪 System-testable milestones (examples)
-
-* `requirements.md` exists and mentions: `csv`, `plot`, `images`
-* `README.md` contains:
-  * `streamlit run app.py`
-  * basic usage steps
-* `app.py`:
-  * imports `streamlit`
-  * uses `st.file_uploader`
-  * calls `st.image`
-  * renders a chart (`st.line_chart` or matplotlib/altair)
-* Smoke run test: supervisor can start Streamlit headless and confirm it boots
-
-> **Goal:** “I can create a working app with AI assistance and structured docs.”
-
-***
-
-# 🧪 Exercise 2 — Improve a Mess: “Refactor + Fix Bugs (Keep Hidden Feature)”
-
-## 🎯 Theme
-
-Refining software, debugging, refactoring — **now** we introduce the “bad software” pattern.
-
-## 🧩 Scenario
-
-> “A teammate made v0.1 fast. It’s fragile and messy. You must make it maintainable without breaking a hidden feature.”
+> "We need a small website for lab equipment so people can see what is available and what needs attention. Use the data in the data folder."
 
 ## ✅ Starting state
 
-You ship a messy implementation (generated or handcrafted), including:
+The learner receives:
 
-* overly long `app.py`
-* duplicated logic
-* poor error handling
-* at least 2 real bugs
-* a hidden feature requirement (documented only in a footnote)
+* `data/lab_equipment.md` — a markdown table with 8 equipment entries and 11 columns
+* `requirements.md` — an empty template with structured questions
 
-Example hidden feature:
+The key insight: **not all 11 columns belong on the page**. Some are essential (name, room, status), some are confusing or irrelevant (config_specs, parts), some are debatable (notes, maintainer). The learner must fill out `requirements.md` to make these decisions before coding.
 
-* `?debug=1` shows intermediate simulation output
-* or a sidebar toggle “Advanced Mode” must remain
+## ✅ Tasks
+
+From the provided data, they create:
+
+* `requirements.md` (filled out — who, purpose, must show, must not show)
+* `index.html` (equipment data as an HTML table, filtered columns)
+* `style.css` (readable styling, status color coding)
+* `README.md` (how to open the page)
+
+## 🧠 Terminology taught
+
+* HTML, tags, elements, attributes
+* CSS, selectors, properties
+* Table, row, cell
+* Requirements, audience, data curation
+* README, documentation
+
+## 🧪 System-testable milestones
+
+* `requirements.md` exists and has content under User, Must show, Must not show
+* `index.html` exists, contains `<table>`, contains equipment names ("Climate Chamber")
+* `style.css` exists and is linked from `index.html`
+* `index.html` contains status values (available, needs_attention)
+* `index.html` does NOT contain `config_specs` (learner should have filtered this out)
+* `README.md` exists and mentions `index.html`
+
+> **Goal:** "I can gather requirements, decide what matters, and build a simple page from raw data."
+
+***
+
+# 🧪 Exercise 2 — Fix the Bugs: "Lab Equipment Manager"
+
+## 🎯 Theme
+
+**Debugging, reading errors, using a framework** — introduction to Streamlit through fixing broken code.
+
+## 🧩 Scenario
+
+> "A colleague quickly built a Streamlit app for managing lab equipment. It has 3 bugs. Fix them, make the tests pass, and document your work."
+
+## ✅ Starting state
+
+The learner receives a broken Streamlit app with:
+
+* `app.py` — the main app (3 bugs)
+* `helpers.py` — utility functions (contains one of the bugs)
+* `data/equipment.json` — equipment data in JSON format
+* `tests/test_equipment.py` — some tests currently fail
+* `requirements.md` — empty template
+* `requirements.txt` — Python dependencies
+
+### The 3 Bugs (graduated difficulty)
+
+1. **🔴 Import crash** — `app.py` does `from utils import ...` but the file is called `helpers.py`. Running `streamlit run app.py` immediately crashes with `ModuleNotFoundError`. Teaches: reading stack traces.
+
+2. **🟡 Silent data failure** — `app.py` sets `DATA_PATH = "data/lab_equipment.json"` but the file is actually `data/equipment.json`. The app starts fine but shows "No equipment data found." — no error. Teaches: debugging silent failures.
+
+3. **🟠 Logic error** — `filter_by_status()` in `helpers.py` uses `== statuses` instead of `in statuses`. Works fine with a single status, breaks with multiselect. Teaches: reading and understanding code logic.
 
 ## ✅ Tasks
 
 Learners must:
 
-* refactor into modules (`src/io.py`, `src/simulation.py`, `src/plots.py`)
-* improve UX layout
-* fix seeded bugs
-* preserve hidden feature
-* add `how_to_modify.md`
+* Fix Bug 1 (crash) — get the app to start
+* Fix Bug 2 (silent) — get the data to show up
+* Fix Bug 3 (logic) — make the filter work for multiple statuses
+* Run `pytest tests/` and make all tests pass
+* Fill out `requirements.md`
+* Write `README.md`
 
 ## 🧠 Terminology taught
 
-* refactor, maintainability
-* separation of concerns, architecture
-* debugging, stack trace, exceptions
-* basic code quality practices
+* Streamlit, framework, interactive app
+* Stack trace, ModuleNotFoundError
+* Silent failure, debugging
+* JSON, data loading
+* pytest, tests, assertions
+* Bug, logic error, comparison operators
 
 ## 🧪 System-testable milestones
 
-* `architecture.md` describes module separation
-* `how_to_modify.md` exists and points to where to add features
-* tests pass:
-  * you provide failing tests for the seeded bugs
-* refactor checks:
-  * `app.py` imports from `src/…`
-  * `run_simulation()` exists in `src/simulation.py`
-* hidden feature test:
-  * verify debug path still reachable (simple code-level check or functional test)
+* `requirements.md` exists with User and Must show sections
+* `app.py` imports from `helpers` (not `utils`)
+* `app.py` references `equipment.json` (not `lab_equipment.json`)
+* `helpers.py` uses `in statuses` (not `== statuses`)
+* `pytest workspace2/tests` passes
+* `README.md` exists with `streamlit run app.py`
 
-> **Goal:** “I can take imperfect code and turn it into something clean while keeping behaviour.”
+> **Goal:** "I can read error messages, debug silent failures, fix logic bugs, and run tests."
 
 ***
 
-# 🧪 Exercise 3 — Connect to Others: “API + Collaboration”
+# Terminology Split
 
-## 🎯 Theme
+## Exercise 1 (HTML + Requirements)
 
-Integrations and system boundaries.
+* HTML, CSS, tags, elements
+* Table, rows, columns
+* Requirements, audience, data curation
+* README, documentation basics
 
-## 🧩 Scenario
+## Exercise 2 (Debugging + Streamlit)
 
-> “Other teams want to reuse your simulation. Split it into an API service and connect your app to it.”
-
-## ✅ Tasks
-
-* Create/complete a FastAPI backend with endpoints:
-  * `/health`
-  * `/simulate`
-* Streamlit calls backend via HTTP
-* Document API usage in README
-* Introduce git workflow:
-  * commit discipline
-  * optional branch requirement (can be local)
-
-## 🧠 Terminology taught
-
-* backend, server
-* API, endpoint, request/response
-* JSON, schema, validation
-* client/server, data flow
-* git commit/branch/merge (light)
-
-## 🧪 System-testable milestones
-
-Supervisor can:
-
-* start backend service and call `/health`
-* call `/simulate` with sample payload; validate JSON schema
-* confirm Streamlit uses `BACKEND_URL` env var
-* optional git checks:
-  * at least N commits
-  * branch exists with naming convention (if you choose)
-
-> **Goal:** “I can build and connect multiple components and debug integration issues.”
-
-***
-
-# 🧪 Exercise 4 — Production Ready: “Stability + Security + CI + Deployment”
-
-## 🎯 Theme
-
-Make it safe, stable, testable, and deployable.
-
-## 🧩 Scenario
-
-> “This will be used company-wide. It must not crash and must handle malicious/invalid input safely. It needs a deployment story.”
-
-## ✅ Tasks
-
-* Add robust input validation:
-  * CSV schema checks
-  * file size limits
-  * max rows/steps caps
-* Improve error handling + user messaging
-* Add tests:
-  * edge cases + regression tests
-  * integration smoke tests (optional)
-* Add deployment artifacts:
-  * Dockerfile(s), updated compose
-  * `deployment.md` explaining local vs production
-* Add CI configuration:
-  * run tests + lint
-  * optional security scanning checks (lightweight)
-
-## 🧠 Terminology taught
-
-* unit vs integration tests
-* CI pipeline
-* Docker build/run, environment variables
-* production vs local environment
-* security basics: validation, sanitization, safe file handling
-* logging/observability basics (optional)
-
-## 🧪 System-testable milestones
-
-Supervisor runs:
-
-* pytest suite and ensures edge-case coverage exists (at least specific test files)
-* lint checks (ruff) and fails on common unsafe patterns (start simple)
-* docker build succeeds
-* `deployment.md` contains required commands
-* security checks:
-  * invalid CSV must not crash
-  * oversize CSV rejected with message
-  * debug/admin feature gated by env var/token (if present)
-
-> **Goal:** “I can ship something that doesn’t just work — it’s safe and reliable.”
-
-***
-
-# Terminology Split (Revised with Exercise 0)
-
-## Exercise 0 (Setup + Prompting)
-
-* IDE, CLI, terminal, environment variables
-* Docker, Docker Compose, service, port, logs
-* AI tools, prompts, iteration, constraints
-* repo, clone, run command
-
-## Exercise 1 (Greenfield Frontend-ish App)
-
-* Python, import/module, script
-* Streamlit, UI, components
-* CSV parsing, dataframe/table, plotting
-* basic docs: README/requirements
-
-## Exercise 2 (Refactor + Debug)
-
-* debugging, exceptions, stack trace
-* refactor, maintainability
-* architecture, separation of concerns, modules
-* hidden requirements / backwards compatibility
-
-## Exercise 3 (Backend + API + Git)
-
-* backend/server, FastAPI
-* API endpoint, request/response, JSON schema/validation
-* client/server, data flow
-* git commit/branch/merge (light)
-
-## Exercise 4 (Stability + Security + Delivery)
-
-* unit/integration testing, regression, coverage (light)
-* CI pipeline basics
-* deployment, environments, Docker build/run
-* input validation, sanitization, robustness, limits
-* logging (optional)
+* Streamlit, framework, interactive UI
+* Stack trace, exceptions, ModuleNotFoundError
+* Silent failure, debugging strategy
+* JSON, data format, file paths
+* pytest, assertions, test-driven fixing
 
 ***
 
@@ -320,10 +148,8 @@ Supervisor runs:
 
 To keep everything testable and consistent, define:
 
-* **exercise-level “contracts”** (required files, required functions, expected endpoints)
+* **exercise-level "contracts"** (required files, required code patterns)
 * a `rubric.yaml` per exercise
-* a “concepts unlocked” list the UI can show as learners progress
-
-This makes it feel like an RPG progression, but for engineering.
+* checks that validate each bug fix independently
 
 ***

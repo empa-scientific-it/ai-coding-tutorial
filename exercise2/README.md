@@ -1,62 +1,36 @@
-# Exercise 2 — Refactor & Fix Bugs
+# Exercise 2 — Fix the Lab Equipment Manager
 
-> **Scenario:** A teammate made v0.1 fast. It's fragile and messy. Make it maintainable without breaking the hidden debug feature.
+## Overview
 
-## Your Starting Point
+A colleague quickly built a Streamlit app for managing lab equipment. It has 3 bugs of increasing difficulty. Your job is to fix them, make the tests pass, and document your work.
 
-`app.py` in this folder is the messy starter. It works (mostly) but has two bugs, duplicate code, and no tests.
+## Theme
 
-## Your Tasks
+Debugging, reading error messages, understanding silent failures, running tests.
 
-1. **Find and fix 2 bugs** — the failing tests in `tests/test_bugs.py` will guide you
-2. **Refactor** the functions into modules:
-   - `src/io.py` → `load_images(folder)`
-   - `src/simulation.py` → `run_simulation(df, steps)`
-   - `src/plots.py` → `make_plot(data, title)`
-3. **Update `app.py`** to import from `src/`
-4. **Keep the debug feature** — `?debug=1` in the URL must still work
-5. **Write docs** — `architecture.md` and `how_to_modify.md`
+## Bug Difficulty
 
-## Running the App
+1. **Import crash** — immediate error, clear stack trace → teaches reading error messages
+2. **Filename mismatch** — app runs but shows empty → teaches investigating silent failures
+3. **Logic error** — feature works partially → teaches reading and understanding code
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
+## Workspace Structure
+
+```
+workspace2/
+├── app.py                    ← buggy Streamlit app
+├── helpers.py                ← helper functions (also buggy)
+├── data/
+│   └── equipment.json        ← equipment data (JSON)
+├── tests/
+│   └── test_equipment.py     ← tests (some fail initially)
+├── requirements.md           ← fill this in
+├── requirements.txt          ← Python dependencies
+└── README.md                 ← write this
 ```
 
-## Running Tests
+## How to Start
 
-```bash
-pytest tests/ -v
-```
-
-Tests are **currently failing** — that's expected. Fix the bugs and refactor to make them pass.
-
-## Hints
-
-- Open `tests/test_bugs.py` to see exactly what each test expects
-- Look for `# BUG` comments in `app.py`
-- The debug feature is marked `# HIDDEN FEATURE` — don't remove it!
-
-## Sample Data
-
-Use `data/sample.csv` to test the app.
-
-## Your Task
-
-Build a CSV data loader and explorer app. Read the full task at [../exercise2/task.md](../exercise2/task.md).
-
-## Files to create
-
-| File | Purpose |
-|------|---------|
-| `app.py` | Main Streamlit application |
-| `requirements.md` | What your app does |
-| `README.md` | How to install and run your app |
-
-## Running your app
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+1. Open `workspace2/` in your editor
+2. Try `streamlit run app.py` — it will crash
+3. Read the error and start fixing

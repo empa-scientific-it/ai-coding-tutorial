@@ -1,0 +1,92 @@
+[
+  {
+    "id": "eq-001",
+    "name": "Climate Chamber A",
+    "room": "B12",
+    "status": "available",
+    "last_used": "2026-06-21",
+    "next_inspection": "2026-08-01",
+    "owner": "Polymer Lab",
+    "reservations": []
+  },
+  {
+    "id": "eq-002",
+    "name": "Tensile Tester T5",
+    "room": "C03",
+    "status": "needs_attention",
+    "last_used": "2026-06-24",
+    "next_inspection": "2026-07-15",
+    "owner": "Mechanics Lab",
+    "reservations": [
+      {"user": "Dr. Müller", "date": "2026-07-20"}
+    ]
+  },
+  {
+    "id": "eq-003",
+    "name": "Optical Microscope M2",
+    "room": "A18",
+    "status": "in_use",
+    "last_used": "2026-06-25",
+    "next_inspection": "2026-09-10",
+    "owner": "Imaging Lab",
+    "reservations": [
+      {"user": "Prof. Chen", "date": "2026-07-01"},
+      {"user": "Lab Course", "date": "2026-07-08"}
+    ]
+  },
+  {
+    "id": "eq-004",
+    "name": "SEM Quanta 250",
+    "room": "D07",
+    "status": "available",
+    "last_used": "2026-06-20",
+    "next_inspection": "2026-10-01",
+    "owner": "Imaging Lab",
+    "reservations": []
+  },
+  {
+    "id": "eq-005",
+    "name": "XRD Bruker D8",
+    "room": "D12",
+    "status": "needs_attention",
+    "last_used": "2026-06-18",
+    "next_inspection": "2026-07-05",
+    "owner": "Crystallography",
+    "reservations": []
+  },
+  {
+    "id": "eq-006",
+    "name": "Rheometer MCR 302",
+    "room": "B08",
+    "status": "available",
+    "last_used": "2026-06-23",
+    "next_inspection": "2026-11-15",
+    "owner": "Polymer Lab",
+    "reservations": [
+      {"user": "Dr. Weber", "date": "2026-07-10"}
+    ]
+  },
+  {
+    "id": "eq-007",
+    "name": "3D Printer Ultimaker S5",
+    "room": "A03",
+    "status": "in_use",
+    "last_used": "2026-06-25",
+    "next_inspection": "2026-08-20",
+    "owner": "Prototyping Lab",
+    "reservations": [
+      {"user": "Team Alpha", "date": "2026-07-02"},
+      {"user": "Team Alpha", "date": "2026-07-03"}
+    ]
+  },
+  {
+    "id": "eq-008",
+    "name": "UV-Vis Spectrophotometer",
+    "room": "B15",
+    "status": "available",
+    "last_used": "2026-06-22",
+    "next_inspection": "2026-09-01",
+    "owner": "Chemistry Lab",
+    "reservations": []
+  }
+]

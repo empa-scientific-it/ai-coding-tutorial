@@ -1,192 +1,109 @@
 exercise:
   id: ex2
-  title: "Exercise 2 — Refactor & Fix Bugs"
-  scenario: "A teammate made v0.1 fast. It's fragile and messy. Make it maintainable without breaking the hidden debug feature."
+  title: "Exercise 2 — Fix the Lab Equipment Manager"
+  scenario: "A colleague built a Streamlit app for managing lab equipment. It has 3 bugs. Fix them, run the tests, and document your work."
   workspace: workspace2
   start_command: "cd workspace2 && code ."
 
 learning_goals:
-  - term: "Refactor"
-    description: "Restructuring existing code without changing its external behaviour"
-  - term: "Module / separation of concerns"
-    description: "Splitting code into files by responsibility: io.py, simulation.py, plots.py"
-  - term: "Bug"
-    description: "An error in logic that causes incorrect behaviour (vs. a crash)"
+  - term: "Streamlit"
+    description: "A Python framework that turns scripts into interactive web apps"
   - term: "Stack trace"
     description: "The chain of function calls shown when Python crashes — read it bottom-up"
-  - term: "Exception / try-except"
-    description: "Python's way of handling errors gracefully instead of crashing"
-  - term: "Unit test"
-    description: "A small automated check that one function works correctly"
+  - term: "ModuleNotFoundError"
+    description: "Python can't find the module you're trying to import — check the filename"
+  - term: "Silent failure"
+    description: "Code runs without errors but produces wrong or empty results — harder to debug than crashes"
+  - term: "Bug"
+    description: "An error in logic or configuration that causes incorrect behaviour"
   - term: "pytest"
     description: "The standard Python test runner — run with: pytest tests/"
-  - term: "Backwards compatibility"
-    description: "Keeping existing behaviour intact while improving internals"
-  - term: "how_to_modify.md"
-    description: "Documentation for future developers: where to add or change things"
+  - term: "JSON"
+    description: "JavaScript Object Notation — a common data format for structured data"
+  - term: "Debugging"
+    description: "The process of finding and fixing errors in code"
 
 steps:
-  - id: architecture_doc
-    title: "Write Architecture Doc"
-    description: "Create workspace2/architecture.md describing how the app is split into modules."
+  - id: requirements_filled
+    title: "Fill Out Requirements"
+    description: "Fill in all sections of workspace2/requirements.md."
     hint: |
-      Create workspace2/architecture.md explaining:
-        - app.py: entry point
-        - src/io.py: file loading (CSV, images)
-        - src/simulation.py: run_simulation()
-        - src/plots.py: chart helpers
-    checks:
-      - file_exists: workspace2/architecture.md
-      - markdown_contains:
-          file: workspace2/architecture.md
-          terms: [simulation, io, app.py]
-
-  - id: module_io
-    title: "Extract src/io.py"
-    description: "Create workspace2/src/io.py with a load_images() function."
-    hint: |
-      Create src/__init__.py (empty) and src/io.py:
-        from pathlib import Path
-        def load_images(folder: str) -> list:
-            p = Path(folder)
-            if not p.exists():
-                return []
-            return [str(f) for f in p.iterdir() if f.suffix.lower() in ('.png','.jpg','.jpeg')]
-    checks:
-      - file_exists: workspace2/src/io.py
-      - function_exists:
-          file: workspace2/src/io.py
-          function: load_images
-
-  - id: module_simulation
-    title: "Extract src/simulation.py"
-    description: "Move run_simulation() into workspace2/src/simulation.py and fix the off-by-one bug."
-    hint: |
-      Create src/simulation.py:
-        import pandas as pd
-        GROWTH_RATE = 0.1
-        def run_simulation(df: pd.DataFrame, steps: int) -> pd.DataFrame:
-            result = df.select_dtypes(include='number').copy()
-            for _ in range(steps):   # was: range(steps - 1) — that's the bug
-                result = result * (1 + GROWTH_RATE)
-            return result
-    checks:
-      - file_exists: workspace2/src/simulation.py
-      - function_exists:
-          file: workspace2/src/simulation.py
-          function: run_simulation
-
-  - id: module_plots
-    title: "Extract src/plots.py"
-    description: "Move the duplicate plot function into workspace2/src/plots.py."
-    hint: |
-      Create src/plots.py:
-        import matplotlib.pyplot as plt
-        import pandas as pd
-        def make_plot(data: pd.DataFrame, title: str = 'Chart'):
-            fig, ax = plt.subplots(figsize=(8, 4))
-            for col in data.columns:
-                ax.plot(data[col], label=col)
-            ax.set_title(title); ax.legend()
-            return fig
-    checks:
-      - file_exists: workspace2/src/plots.py
-
-  - id: app_imports_src
-    title: "Refactor app.py to Use src/"
-    description: "Update workspace2/app.py to import from src instead of defining functions inline."
-    hint: |
-      In app.py replace inline function definitions with:
-        from src.io import load_images
-        from src.simulation import run_simulation
-        from src.plots import make_plot
-    checks:
-      - file_exists: workspace2/app.py
-      - code_contains:
-          file: workspace2/app.py
-          pattern: "from src."
-
-  - id: tests_pass
-    title: "Make Tests Pass"
-    description: "Fix both bugs so the pre-written tests in workspace2/tests/test_bugs.py pass."
-    hint: |
-      Run: pytest tests/
-      Bug 1 (crash): load_images must return [] for a missing folder — add an existence check.
-      Bug 2 (logic): run_simulation uses range(steps-1) — change to range(steps).
-    checks:
-      - dir_exists: workspace2/tests
-      - pytest: workspace2/tests
-
-  - id: hidden_feature
-    title: "Preserve the Debug Feature"
-    description: "The ?debug=1 URL parameter must still show intermediate simulation steps."
-    hint: |
-      Make sure app.py still contains the debug block:
-        if st.query_params.get("debug") == "1":
-            ...
-      Do NOT remove it during refactoring — the QA team uses it.
-    checks:
-      - code_contains:
-          file: workspace2/app.py
-          pattern: "debug"
-
-  - id: how_to_modify
-    title: "Write how_to_modify.md"
-    description: "Create workspace2/how_to_modify.md explaining where future developers add features."
-    hint: |
-      Create how_to_modify.md with at least one section like:
-        ## Adding a new simulation type
-        Edit src/simulation.py and add a new function...
-    checks:
-      - file_exists: workspace2/how_to_modify.md
-
-    description: "Create workspace2/requirements.md describing your CSV explorer app."
-    hint: "Create workspace2/requirements.md mentioning 'csv' and 'dataframe'."
+      Open requirements.md and answer each question:
+        ## User — who needs this equipment manager?
+        ## Purpose — what should they be able to do?
+        ## Must show — name, status, room, reservations?
+        ## Must not show — internal IDs? maintenance details?
     checks:
       - file_exists: workspace2/requirements.md
       - markdown_contains:
           file: workspace2/requirements.md
-          terms: [csv, dataframe]
+          terms: ["## User", "## Must show"]
 
-  - id: app_created
-    title: "Create Streamlit App"
-    description: "Create workspace2/app.py that imports streamlit and pandas."
-    hint: "Create workspace2/app.py with: import streamlit as st; import pandas as pd"
-    checks:
-      - file_exists: workspace2/app.py
-      - python_import:
-          file: workspace2/app.py
-          module: streamlit
-      - python_import:
-          file: workspace2/app.py
-          module: pandas
-
-  - id: csv_upload
-    title: "CSV Upload Feature"
-    description: "Use st.file_uploader() in your app to let users upload a CSV file."
-    hint: "Add a file uploader to app.py: uploaded = st.file_uploader('Upload CSV', type='csv')"
+  - id: fix_crash
+    title: "Fix the Crash (Bug 1)"
+    description: "The app crashes on startup with a ModuleNotFoundError. Fix the import."
+    hint: |
+      Read the error message when you run: streamlit run app.py
+      It says: ModuleNotFoundError: No module named 'utils'
+      Look at the files in workspace2/ — what is the helper module actually called?
+      Change the import in app.py to match the actual filename.
     checks:
       - file_exists: workspace2/app.py
       - code_contains:
           file: workspace2/app.py
-          pattern: "file_uploader"
+          pattern: "from helpers import"
 
-  - id: display_data
-    title: "Display the Data"
-    description: "Show the uploaded CSV as a dataframe using st.dataframe() or st.table()."
-    hint: "After reading the CSV with pd.read_csv(), call st.dataframe(df) to display it."
+  - id: fix_data
+    title: "Fix Empty Data (Bug 2)"
+    description: "The app starts but shows no data. The file path is wrong."
+    hint: |
+      The app tries to load data/lab_equipment.json but look in the data/ folder.
+      What is the actual filename? Update DATA_PATH in app.py.
     checks:
       - file_exists: workspace2/app.py
       - code_contains:
           file: workspace2/app.py
-          pattern: "dataframe"
+          pattern: "equipment.json"
 
-  - id: documentation
-    title: "Add Documentation"
-    description: "Create workspace2/README.md describing how to run your app."
-    hint: "Create workspace2/README.md with setup instructions."
+  - id: fix_filter
+    title: "Fix the Status Filter (Bug 3)"
+    description: "The multiselect filter returns nothing when multiple statuses are selected."
+    hint: |
+      Look at filter_by_status() in helpers.py.
+      It compares: eq["status"] == statuses
+      But statuses is a list! You need: eq["status"] in statuses
+    checks:
+      - file_exists: workspace2/helpers.py
+      - code_contains:
+          file: workspace2/helpers.py
+          pattern: "in statuses"
+
+  - id: tests_pass
+    title: "All Tests Pass"
+    description: "Run pytest tests/ and make all tests pass."
+    hint: |
+      Run: pytest tests/
+      If tests still fail, re-check your fixes.
+      The test_filter_multiple_statuses test checks Bug 3.
+    checks:
+      - dir_exists: workspace2/tests
+      - pytest: workspace2/tests
+
+  - id: readme_written
+    title: "Write a README"
+    description: "Create workspace2/README.md with instructions for running the app."
+    hint: |
+      Create README.md with:
+        # Lab Equipment Manager
+        ## Setup
+        pip install -r requirements.txt
+        ## Run
+        streamlit run app.py
     checks:
       - file_exists: workspace2/README.md
+      - markdown_contains:
+          file: workspace2/README.md
+          terms: ["streamlit run app.py"]
       - markdown_not_contains:
           file: workspace2/README.md
-          terms: [Replace this README.md with instructions for your workspace.]
+          terms: ["Replace this README.md with instructions for your workspace."]

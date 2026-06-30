@@ -1,47 +1,34 @@
-# Exercise 1 — Data Explorer
+# Exercise 1 — Lab Equipment Dashboard
 
-> **Scenario:** Create a lightweight internal tool to explore uploaded CSV data and images.
+## Overview
 
-## Your Tasks
+Build a simple HTML + CSS page that displays lab equipment status for your team.
 
-1. Create `app.py` with a Streamlit app
-2. Display images from an `images/` folder
-3. Add a CSV file uploader
-4. Show the uploaded data as a table
-5. Render a chart from the data
-6. Write `requirements.md` (describe the app; mention csv, plot, images)
-7. Update this `README.md` with how to run the app
+## Theme
 
-## Running the App
+You have a markdown file with lab equipment data (8 instruments, 11 columns). Your job is to turn it into a readable web page — but first, you need to decide **which data actually matters** for your audience.
 
-```bash
-pip install streamlit pandas matplotlib
-streamlit run app.py
+## Key Learning
+
+- Writing HTML and CSS from scratch
+- Requirements gathering: deciding what to show vs. what to hide
+- Turning raw data into a useful interface
+
+## Workspace Structure
+
+```
+workspace1/
+├── data/
+│   └── lab_equipment.md    ← the raw data (provided)
+├── requirements.md          ← fill this in first (template provided)
+├── index.html               ← your page
+├── style.css                ← your styles
+└── README.md                ← how to open it
 ```
 
-## Progress Dashboard
+## How to Start
 
-Open **http://localhost:10000** to track your progress in real time.
-
-## Sample Data
-
-A sample CSV is in `data/data.csv` — use it to test your uploader.
-
-## Your Task
-
-Build a simple Streamlit "Hello World" app. Read the full task at [../exercise1/task.md](../exercise1/task.md).
-
-## Files to create
-
-| File | Purpose |
-|------|---------|
-| `app.py` | Main Streamlit application |
-| `requirements.md` | What your app does |
-| `README.md` | How to install and run your app |
-
-## Running your app
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+1. Open `workspace1/` in your editor
+2. Read `data/lab_equipment.md`
+3. Fill out `requirements.md`
+4. Build `index.html` and `style.css`

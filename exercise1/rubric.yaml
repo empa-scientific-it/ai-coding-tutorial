@@ -1,170 +1,121 @@
 exercise:
   id: ex1
-  title: "Exercise 1 — Data Explorer"
-  scenario: "Create a lightweight internal tool to explore uploaded CSV data and images."
+  title: "Exercise 1 — Lab Equipment Dashboard"
+  scenario: "Build a simple HTML page showing lab equipment status. Decide which data columns actually matter."
   workspace: workspace1
   start_command: "cd workspace1 && code ."
 
 learning_goals:
-  - term: "Python module"
-    description: "A .py file that can be imported by other code"
-  - term: "import"
-    description: "Bringing external libraries into your script (e.g. import streamlit as st)"
-  - term: "Streamlit"
-    description: "Python library that turns scripts into interactive web apps"
-  - term: "UI component"
-    description: "An interactive element: button, slider, uploader, chart…"
-  - term: "CSV"
-    description: "Comma-separated values — the most common tabular data format"
-  - term: "DataFrame"
-    description: "A table of data in pandas; rows × columns, like a spreadsheet in code"
-  - term: "Plot / chart"
-    description: "A visual representation of data (line chart, bar chart, scatter…)"
+  - term: "HTML"
+    description: "HyperText Markup Language — the structure of every web page"
+  - term: "CSS"
+    description: "Cascading Style Sheets — controls how HTML looks (colors, layout, fonts)"
+  - term: "Table"
+    description: "An HTML element (<table>) for displaying rows and columns of data"
+  - term: "Requirements"
+    description: "A written description of what your software must do — your contract before writing code"
   - term: "README"
     description: "The first file anyone reads: how to install and run the project"
-  - term: "requirements.md"
-    description: "Documents what the app must do; your contract before writing code"
+  - term: "Data curation"
+    description: "Choosing which data to show and which to hide based on your audience"
 
 steps:
-  - id: app_created
-    title: "Create the Streamlit App"
-    description: "Create workspace1/app.py that imports streamlit."
+  - id: requirements_filled
+    title: "Fill Out Requirements"
+    description: "Fill in all sections of workspace1/requirements.md — who is this for, what to show, what to hide."
     hint: |
-      Create workspace1/app.py and start with:
-        import streamlit as st
-        st.title('Data Explorer')
-    checks:
-      - file_exists: workspace1/app.py
-      - python_import:
-          file: workspace1/app.py
-          module: streamlit
-
-  - id: title_set
-    title: "Set a Page Title"
-    description: "Call st.title() with a non-empty string in your app."
-    hint: "Add st.title('Data Explorer') to your app.py."
-    checks:
-      - file_exists: workspace1/app.py
-      - code_contains:
-          file: workspace1/app.py
-          pattern: "st.title"
-
-  - id: image_display
-    title: "Display Images"
-    description: "Use st.image() to display at least one image from workspace1/images/."
-    hint: |
-      Add something like:
-        from pathlib import Path
-        for img in Path('images').glob('*.png'):
-            st.image(str(img))
-    checks:
-      - file_exists: workspace1/app.py
-      - code_contains:
-          file: workspace1/app.py
-          pattern: "st.image"
-
-  - id: csv_upload
-    title: "CSV Upload Feature"
-    description: "Use st.file_uploader() so users can upload a CSV file."
-    hint: "Add: uploaded = st.file_uploader('Upload CSV', type='csv')"
-    checks:
-      - file_exists: workspace1/app.py
-      - code_contains:
-          file: workspace1/app.py
-          pattern: "file_uploader"
-
-  - id: display_data
-    title: "Display the Data"
-    description: "Show the uploaded CSV as a table using st.dataframe()."
-    hint: |
-      After reading the CSV:
-        df = pd.read_csv(uploaded)
-        st.dataframe(df)
-    checks:
-      - file_exists: workspace1/app.py
-      - code_contains:
-          file: workspace1/app.py
-          pattern: "dataframe"
-
-  - id: plot_output
-    title: "Show a Chart"
-    description: "Render at least one chart (st.line_chart, st.bar_chart, or st.pyplot)."
-    hint: "After loading the CSV: st.line_chart(df) or st.bar_chart(df)"
-    checks:
-      - file_exists: workspace1/app.py
-      - code_contains:
-          file: workspace1/app.py
-          pattern: "chart"
-
-  - id: requirements_file
-    title: "Write Requirements"
-    description: "Create workspace1/requirements.md describing what your app does. Mention csv, plot, and images."
-    hint: |
-      Create workspace1/requirements.md with a description that includes 'csv', 'plot', and 'images'.
+      Open requirements.md and answer each question:
+        ## User — e.g. "Lab managers checking equipment availability"
+        ## Purpose — e.g. "Quick overview of what's available and what needs attention"
+        ## Must show — e.g. "name, room, status, next inspection"
+        ## Must not show — e.g. "config_specs, parts (too technical)"
     checks:
       - file_exists: workspace1/requirements.md
       - markdown_contains:
           file: workspace1/requirements.md
-          terms: [csv, plot, images]
+          terms: ["## User", "## Must show", "## Must not show"]
 
-  - id: documentation
-    title: "Document How to Run"
-    description: "Create workspace1/README.md with instructions including 'streamlit run app.py'."
+  - id: html_created
+    title: "Create the HTML Page"
+    description: "Create workspace1/index.html with lab equipment data displayed in the page."
     hint: |
-      Create workspace1/README.md:
-        # Data Explorer
-        ## Run
-        streamlit run app.py
+      Create index.html with a basic HTML structure:
+        <!DOCTYPE html>
+        <html>
+        <head><title>Lab Equipment</title></head>
+        <body>
+          <h1>Lab Equipment</h1>
+          <table>...</table>
+        </body>
+        </html>
+    checks:
+      - file_exists: workspace1/index.html
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "<table"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "Climate Chamber"
+
+  - id: css_created
+    title: "Add Styling"
+    description: "Create workspace1/style.css and link it from index.html."
+    hint: |
+      Create style.css with basic table styling:
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+      Then link it in index.html:
+        <link rel="stylesheet" href="style.css">
+    checks:
+      - file_exists: workspace1/style.css
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "style.css"
+
+  - id: status_visible
+    title: "Show Equipment Status"
+    description: "The page must show which equipment is available, in use, or needs attention."
+    hint: |
+      Make sure your table includes the status column.
+      Consider using CSS classes to color-code:
+        .available { background: #e6ffe6; }
+        .needs-attention { background: #fff3e6; }
+    checks:
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "available"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "needs_attention"
+
+  - id: data_curated
+    title: "Curate the Data"
+    description: "Don't dump all 11 columns. Your page should NOT include technical specs like config_specs."
+    hint: |
+      Check your requirements.md — which fields did you mark as 'must not show'?
+      Remove columns like config_specs and parts from your HTML table.
+      A good dashboard shows 4–6 columns, not all 11.
+    checks:
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "table"
+      - markdown_not_contains:
+          file: workspace1/index.html
+          terms: ["config_specs"]
+
+  - id: readme_written
+    title: "Write a README"
+    description: "Create workspace1/README.md explaining how to open and use the page."
+    hint: |
+      Create README.md with:
+        # Lab Equipment Dashboard
+        ## How to use
+        Open index.html in your browser.
     checks:
       - file_exists: workspace1/README.md
       - markdown_contains:
           file: workspace1/README.md
-          terms: ["streamlit run app.py"]
+          terms: ["index.html"]
       - markdown_not_contains:
           file: workspace1/README.md
           terms: ["Replace this README.md with instructions for your workspace."]
-
-    description: "Create workspace1/app.py that imports streamlit."
-    hint: "Create workspace1/app.py and start with: import streamlit as st  — then add st.title('My App')"
-    checks:
-      - file_exists: workspace1/app.py
-      - python_import:
-          file: workspace1/app.py
-          module: streamlit
-
-  - id: title_set
-    title: "Set a Page Title"
-    description: "Call st.title() with a non-empty string in your app."
-    hint: "Add st.title('Hello, World!') or any title you like to your app.py."
-    checks:
-      - file_exists: workspace1/app.py
-      - code_contains:
-          file: workspace1/app.py
-          pattern: "st.title"
-
-  - id: write_text
-    title: "Display Text"
-    description: "Use st.write() or st.markdown() to display some text."
-    hint: "Add st.write('Welcome to my app!') anywhere in your app.py."
-    checks:
-      - file_exists: workspace1/app.py
-      - code_contains:
-          file: workspace1/app.py
-          pattern: "st.write"
-
-  - id: requirements_file
-    title: "Create requirements.md"
-    description: "Create workspace1/requirements.md describing what your app does."
-    hint: "Create workspace1/requirements.md with a short description of your app."
-    checks:
-      - file_exists: workspace1/requirements.md
-
-  - id: documentation
-    title: "Add Documentation"
-    description: "Create workspace1/README.md describing how to run your app."
-    hint: "Create workspace1/README.md with setup instructions."
-    checks:
-      - file_exists: workspace1/README.md
-      - markdown_not_contains:
-          file: workspace1/README.md
-          terms: [Replace this README.md with instructions for your workspace.]

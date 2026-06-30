@@ -1,38 +1,58 @@
-# Exercise 1: Hello World Streamlit App
+# Exercise 1: Lab Equipment Dashboard
 
 ## Your Goal
 
-Build a simple **Streamlit web app** that displays a title and some text. This is your first step in learning Streamlit!
+Build a simple **HTML website** that shows lab equipment — what's available and what needs attention.
+
+The data is in `data/lab_equipment.md`.
+
+---
+
+## Before you start coding
+
+Look at the data file. It has many columns. **Not all of them belong on your page.**
+
+Fill out `requirements.md` first:
+- Who is this page for?
+- What do they need to see?
+- What would be confusing or unnecessary?
 
 ---
 
 ## Steps
 
-### 1. Create the Streamlit app
+### 1. Read the data
 
-Create `app.py` with `import streamlit as st`.
+Open `data/lab_equipment.md` and understand what each column means.
 
-### 2. Set a page title
+### 2. Fill out requirements.md
 
-Call `st.title()` with a title for your app.
+Answer all the questions in the template. Think about which fields your users actually need.
 
-### 3. Display some text
+### 3. Create index.html
 
-Use `st.write()` or `st.markdown()` to show a message.
+Build an HTML page that displays the equipment data as a table. Only include the fields you decided are important.
 
-### 4. Write requirements
+### 4. Create style.css
 
-Create `requirements.md` describing what your app does.
+Style your page so it's easy to read. Consider using colors to highlight equipment that needs attention.
 
-### 5. Add documentation
+### 5. Write a README
 
-Create `README.md` with instructions on how to run your app.
+Create `README.md` explaining how to open and use the page.
 
 ---
 
-## Running your app
+## Opening your page
 
-```bash
-pip install streamlit
-streamlit run app.py
+Just open `index.html` in your browser. No server needed.
+
+```
+workspace1/
+├── data/
+│   └── lab_equipment.md
+├── requirements.md
+├── index.html
+├── style.css
+└── README.md
 ```

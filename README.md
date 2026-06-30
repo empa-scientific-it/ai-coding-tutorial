@@ -2,23 +2,86 @@
 
 A local-first, feedback-driven learning environment for teaching "vibecoding" through structured practice.
 
+---
+
+## Prerequisites
+
+You will need the following tools installed before getting started:
+
+### 1. Git
+
+Download and install Git from **https://git-scm.com/downloads**
+
+Verify the installation:
+```bash
+git --version
+```
+
+### 2. Python 3.11+
+
+Download and install Python from **https://www.python.org/downloads/**
+
+> ⚠️ On Windows, make sure to check **"Add Python to PATH"** during installation.
+
+Verify the installation:
+```bash
+python --version
+```
+
+---
+
 ## Quick Start
 
-### Docker (recommended)
+### Option A — Run locally with Python
 
+Using a virtual environment is recommended to prevent library conflicts and ensure you are using the correct Python version:
+
+**Windows:**
+```powershell
+# 1. Clone the repository
+git clone https://github.com/empa-scientific-it/vibecoding-tutorial.git
+cd vibecoding-tutorial
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+.venv\Scripts\activate
+
+# 3. Install the dependencies and run
+python -m pip install -e supervisor/
+python run.py
+```
+
+**macOS / Linux:**
 ```bash
+# 1. Clone the repository
+git clone https://github.com/empa-scientific-it/vibecoding-tutorial.git
+cd vibecoding-tutorial
+
+# 2. Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 3. Install the dependencies and run
+pip install -e supervisor/
+python run.py
+```
+
+Open **http://localhost:10000** in your browser.
+
+---
+
+### Option B — Docker (no Python setup needed)
+
+Install Docker Desktop from **https://www.docker.com/products/docker-desktop/**
+
+Then run:
+```bash
+git clone https://github.com/empa-scientific-it/vibecoding-tutorial.git
+cd vibecoding-tutorial
 docker compose up
 ```
 
-Then open **http://localhost:10000**
-
-### Local development (without Docker)
-
-```bash
-npm run dev
-```
-
-> Requires Python 3.11+ and pip.
+Open **http://localhost:10000** in your browser.
 
 ---
 

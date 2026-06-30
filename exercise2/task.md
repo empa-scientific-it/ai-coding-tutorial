@@ -1,38 +1,68 @@
-# Exercise 2: CSV Data Explorer
+# Exercise 2: Lab Equipment Manager (Fix the Bugs)
 
 ## Your Goal
 
-Build a **Streamlit app** that lets users upload a CSV file and explore the data as a table.
+A colleague quickly built a **Streamlit app** for managing lab equipment. It's broken. Your job is to fix it.
+
+---
+
+## The Bugs
+
+There are **3 bugs** in this code, each a different kind of problem:
+
+1. **🔴 Crash on startup** — The app won't even start. Read the error message carefully.
+2. **🟡 Silent failure** — The app starts, but shows no data. No error message. Something is just… missing.
+3. **🟠 Logic error** — A feature doesn't work correctly when you use it a certain way.
 
 ---
 
 ## Steps
 
-### 1. Write your requirements
+### 1. Try to run the app
 
-Create `requirements.md` mentioning CSV and dataframe.
+```bash
+streamlit run app.py
+```
 
-### 2. Create the Streamlit app
+Read the error. Fix it.
 
-Create `app.py` with `import streamlit as st` and `import pandas as pd`.
+### 2. Get the data to show up
 
-### 3. Add CSV upload
+The app starts now but shows "No equipment data found." Figure out why.
 
-Use `st.file_uploader()` to let users upload a CSV file.
+### 3. Fix the filter
 
-### 4. Display the data
+Use the sidebar to filter by multiple statuses. Does it work? Check the filter function.
 
-Read the CSV with `pd.read_csv()` and display it with `st.dataframe()`.
+### 4. Run the tests
 
-### 5. Add documentation
+```bash
+pytest tests/
+```
 
-Create `README.md` with instructions on how to run your app.
+Fix anything that's still failing.
+
+### 5. Fill out requirements.md
+
+Answer the questions in the template.
+
+### 6. Write a README
+
+Create `README.md` with instructions for running the app.
 
 ---
 
-## Running your app
+## Workspace Structure
 
-```bash
-pip install streamlit pandas
-streamlit run app.py
+```
+workspace2/
+├── app.py              ← the buggy app
+├── helpers.py           ← helper functions (also has a bug)
+├── data/
+│   └── equipment.json   ← the equipment data
+├── tests/
+│   └── test_equipment.py
+├── requirements.md      ← fill this in
+├── requirements.txt     ← Python dependencies
+└── README.md            ← write this
 ```
