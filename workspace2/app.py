@@ -7,8 +7,7 @@ from utils import load_equipment, filter_by_status, get_attention_needed, add_re
 
 
 # ── Config ────────────────────────────────────────────────────────────────────
-DATA_PATH = "data/lab_equipment.json"   # BUG 2: the actual file is data/equipment.json
-
+DATA_PATH = "data/lab_equipment.json"
 
 # ── App ───────────────────────────────────────────────────────────────────────
 st.set_page_config(page_title="Lab Equipment Manager", layout="wide")
@@ -33,8 +32,6 @@ selected_statuses = st.sidebar.multiselect(
     default=all_statuses,
 )
 
-# BUG 3: filter_by_status compares eq["status"] == statuses (list),
-# which always returns an empty list when multiple statuses are selected
 filtered = filter_by_status(equipment, selected_statuses)
 
 
