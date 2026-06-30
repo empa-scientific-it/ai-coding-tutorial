@@ -36,8 +36,6 @@ def filter_by_status(equipment: list, statuses: list) -> list:
     """
     if not statuses:
         return equipment
-    # BUG 3: uses == instead of 'in' — works for single status but breaks
-    # when multiple statuses are selected (compares string to list)
     return [eq for eq in equipment if eq.get("status") == statuses]
 
 
