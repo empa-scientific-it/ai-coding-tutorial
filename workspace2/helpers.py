@@ -36,7 +36,7 @@ def filter_by_status(equipment: list, statuses: list) -> list:
     """
     if not statuses:
         return equipment
-    return [eq for eq in equipment if eq.get("status") == statuses]
+    return [eq for eq in equipment if eq.get("status") in statuses]
 
 
 def get_attention_needed(equipment: list) -> list:

@@ -1,6 +1,6 @@
-# Vibecoding Training Platform
+# AI Coding Training Platform
 
-A local-first, feedback-driven learning environment for teaching "vibecoding" through structured practice.
+A local-first, feedback-driven learning environment for teaching "ai coding" through structured practice.
 
 ---
 
@@ -39,8 +39,8 @@ Using a virtual environment is recommended to prevent library conflicts and ensu
 **Windows:**
 ```powershell
 # 1. Clone the repository
-git clone https://github.com/empa-scientific-it/vibecoding-tutorial.git
-cd vibecoding-tutorial
+git clone https://gitlab.empa.ch/empa-scientific-it/ai-coding-tutorial.git
+cd ai-coding-tutorial
 
 # 2. Create and activate a virtual environment
 python -m venv .venv
@@ -54,8 +54,8 @@ python run.py
 **macOS / Linux:**
 ```bash
 # 1. Clone the repository
-git clone https://github.com/empa-scientific-it/vibecoding-tutorial.git
-cd vibecoding-tutorial
+git clone https://gitlab.empa.ch/empa-scientific-it/ai-coding-tutorial.git
+cd ai-coding-tutorial
 
 # 2. Create and activate a virtual environment
 python3 -m venv .venv
@@ -76,8 +76,8 @@ Install Docker Desktop from **https://www.docker.com/products/docker-desktop/**
 
 Then run:
 ```bash
-git clone https://github.com/empa-scientific-it/vibecoding-tutorial.git
-cd vibecoding-tutorial
+git clone https://gitlab.empa.ch/empa-scientific-it/ai-coding-tutorial.git
+cd ai-coding-tutorial
 docker compose up
 ```
 
@@ -103,7 +103,7 @@ Your work area is the `workspace/` folder — **only edit files there**.
 ## Architecture
 
 ```
-vibecoding-tutorial/
+ai-coding-tutorial/
 ├── supervisor/         # FastAPI platform backend
 ├── workspace/          # YOUR WORK AREA
 └── exercise/           # Task definition and rubric

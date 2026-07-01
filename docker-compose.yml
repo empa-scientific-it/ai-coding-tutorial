@@ -50,9 +50,11 @@ services:
       - ./workspace3:/workspace:rw
     command: >
       sh -c "pip install -r requirements.txt -q &&
+             uvicorn api_server:app --host 0.0.0.0 --port 8003 &
              streamlit run app.py --server.port 8503 --server.address 0.0.0.0"
     ports:
       - "8503:8503"
+      - "8003:8003"
     profiles:
       - app
     restart: unless-stopped

@@ -101,7 +101,7 @@ steps:
           pattern: "table"
       - markdown_not_contains:
           file: workspace1/index.html
-          terms: ["config_specs"]
+          terms: ["config_specs", "maintainer_personal_email", "@gmail.com"]
 
   - id: readme_written
     title: "Write a README"

@@ -1,4 +1,4 @@
-# Vibecoding Training Platform Architecture
+# AI Coding Training Platform Architecture
 
 This document describes the high-level architecture of the training platform. Designed to be simple, local-first, and highly extensible.
 

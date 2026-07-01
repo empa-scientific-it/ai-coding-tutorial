@@ -1,359 +1,176 @@
 exercise:
   id: ex3
-  title: "Exercise 3 — API + Collaboration"
-  scenario: "Other teams want to reuse your simulation. Split it into a FastAPI backend and connect your Streamlit app to it."
+  title: "Exercise 3 — Live Lab Equipment Dashboard"
+  scenario: "Discover a mock API via Swagger, implement an HTTP client module to consume it, test it, and build an interactive Streamlit dashboard."
   workspace: workspace3
   start_command: "cd workspace3 && code ."
 
 learning_goals:
-  - term: "Backend / server"
-    description: "A program that listens for requests and returns data — runs in the background"
-  - term: "FastAPI"
-    description: "A modern Python framework for building REST APIs quickly"
-  - term: "Endpoint"
-    description: "A URL that does something, e.g. POST /simulate accepts data and returns results"
-  - term: "HTTP request / response"
-    description: "The browser (or your app) sends a request; the server sends a response back"
-  - term: "JSON"
-    description: "JavaScript Object Notation — the universal data format for APIs"
-  - term: "Schema / validation"
-    description: "Defining the shape of data and rejecting invalid inputs at the boundary"
-  - term: "Client / server"
-    description: "Streamlit is the client; FastAPI is the server — they talk over HTTP"
-  - term: "Environment variable"
-    description: "Config passed from outside the code, e.g. BACKEND_URL=http://localhost:8000"
-  - term: "Network-accessible"
-    description: "Bound to 0.0.0.0 so teammates on the same network can call your API"
+  - term: "OpenAPI / Swagger"
+    description: "Standard documentation format for REST APIs allowing interactive exploration"
+  - term: "REST API client"
+    description: "Code that interacts with an external web service by making HTTP requests"
+  - term: "requests library"
+    description: "Standard Python library for making HTTP requests (GET, POST, etc.) easily"
+  - term: "Polling"
+    description: "Periodically making API requests to check the state of a long-running background task"
+  - term: "HTTP client methods"
+    description: "GET (retrieve data), POST (create/action), PATCH (update parts of data)"
+  - term: "API Contract"
+    description: "The agreed structure of request parameters and response data between client and server"
 
-# Interactive API tester — shown in the dashboard when this exercise is open
 api_endpoints:
-  - label: "Health"
+  - label: "Mock API Health Check"
     method: GET
-    url: "http://localhost:8000/health"
-    description: "Should return {\"status\": \"ok\"}"
-  - label: "Simulate"
-    method: POST
-    url: "http://localhost:8000/simulate"
-    body: '{"data": [[100.0, 200.0], [110.0, 210.0]], "steps": 5}'
-    description: "Should return simulation results"
+    url: "http://localhost:8003/equipment"
+    description: "Confirm the mock equipment API server is running on port 8003."
 
 steps:
-  - id: backend_created
-    title: "Create FastAPI Backend"
-    description: "Create workspace3/backend/main.py with a FastAPI app."
+  - id: requirements_filled
+    title: "Fill Out Requirements"
+    description: "Fill in all sections of workspace3/requirements.md."
     hint: |
-      Create workspace3/backend/main.py:
-        from fastapi import FastAPI
-        app = FastAPI()
-    checks:
-      - file_exists: workspace3/backend/main.py
-      - python_import:
-          file: workspace3/backend/main.py
-          module: fastapi
-
-  - id: backend_running
-    title: "Backend Starts on Port 8000"
-    description: "Run the backend and confirm it's actually listening. The supervisor checks the port live."
-    hint: |
-      In a terminal inside workspace3/:
-        uvicorn backend.main:app --port 8000 --reload
-      Keep it running while you work!
-    checks:
-      - port_open:
-          host: localhost
-          port: 8000
-
-  - id: health_endpoint
-    title: "Add /health Endpoint"
-    description: "GET /health must return HTTP 200 with {\"status\": \"ok\"}."
-    hint: |
-      @app.get('/health')
-      def health():
-          return {'status': 'ok'}
-    checks:
-      - code_contains:
-          file: workspace3/backend/main.py
-          pattern: "/health"
-      - http_get:
-          url: "http://localhost:8000/health"
-          expected_status: 200
-          response_contains: "ok"
-
-  - id: simulate_endpoint
-    title: "Add /simulate Endpoint"
-    description: "POST /simulate must accept JSON data and return results. The supervisor sends a live test request."
-    hint: |
-      @app.post('/simulate')
-      def simulate(req: SimRequest):
-          # apply your growth logic here
-          return {'result': [...]}
-    checks:
-      - code_contains:
-          file: workspace3/backend/main.py
-          pattern: "/simulate"
-      - http_post:
-          url: "http://localhost:8000/simulate"
-          json:
-            data: [[100.0, 200.0], [110.0, 210.0]]
-            steps: 3
-          expected_status: 200
-
-  - id: pydantic_schema
-    title: "Validate Input with Pydantic"
-    description: "Define a Pydantic model for the /simulate request body so invalid input gets a clean 422 error."
-    hint: |
-      from pydantic import BaseModel, Field
-      class SimRequest(BaseModel):
-          data: list[list[float]]
-          steps: int = Field(default=10, ge=1, le=1000)
-    checks:
-      - python_import:
-          file: workspace3/backend/main.py
-          module: pydantic
-
-  - id: frontend_uses_backend
-    title: "Connect Frontend to Backend"
-    description: "Update workspace3/app.py to call the backend via HTTP using the BACKEND_URL env var."
-    hint: |
-      import os, requests
-      BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:8000')
-      resp = requests.post(f'{BACKEND_URL}/simulate', json={...})
-    checks:
-      - file_exists: workspace3/app.py
-      - code_contains:
-          file: workspace3/app.py
-          pattern: "BACKEND_URL"
-
-  - id: api_docs
-    title: "Document the API"
-    description: "Write workspace3/README.md explaining how to run both services and what /health and /simulate do."
-    hint: |
-      Include in README.md:
-        uvicorn backend.main:app --port 8000
-        streamlit run app.py
-      And describe each endpoint: /health, /simulate
-    checks:
-      - file_exists: workspace3/README.md
-      - markdown_contains:
-          file: workspace3/README.md
-          terms: ["/health", "/simulate"]
-
-  - id: network_exposed
-    title: "Expose API to the Network"
-    description: "Start uvicorn with --host 0.0.0.0 so teammates on the same wifi can call your API."
-    hint: |
-      uvicorn backend.main:app --host 0.0.0.0 --port 8000
-      Your API is then reachable at http://<your-IP>:8000
-      Find your IP: ipconfig (Windows) / ifconfig (Mac/Linux)
-    checks:
-      - network_accessible:
-          port: 8000
-
-
-learning_goals:
-  - term: "Backend / server"
-    description: "A program that listens for requests and returns data — runs in the background"
-  - term: "FastAPI"
-    description: "A modern Python framework for building REST APIs quickly"
-  - term: "Endpoint"
-    description: "A URL that does something, e.g. POST /simulate accepts data and returns results"
-  - term: "HTTP request / response"
-    description: "The browser (or your app) sends a request; the server sends a response back"
-  - term: "JSON"
-    description: "JavaScript Object Notation — the universal data format for APIs"
-  - term: "Schema / validation"
-    description: "Defining the shape of data and rejecting invalid inputs at the boundary"
-  - term: "Client / server"
-    description: "Streamlit is the client; FastAPI is the server — they talk over HTTP"
-  - term: "Environment variable"
-    description: "Config passed from outside the code, e.g. BACKEND_URL=http://localhost:8000"
-  - term: "git commit"
-    description: "A saved snapshot of your code with a message explaining what changed"
-
-steps:
-  - id: backend_created
-    title: "Create FastAPI Backend"
-    description: "Create workspace3/backend/main.py with a FastAPI app."
-    hint: |
-      Create workspace3/backend/main.py:
-        from fastapi import FastAPI
-        app = FastAPI()
-
-        @app.get('/health')
-        def health():
-            return {'status': 'ok'}
-    checks:
-      - file_exists: workspace3/backend/main.py
-      - python_import:
-          file: workspace3/backend/main.py
-          module: fastapi
-
-  - id: health_endpoint
-    title: "Add /health Endpoint"
-    description: "The backend must expose a GET /health endpoint that returns {status: ok}."
-    hint: |
-      Add to backend/main.py:
-        @app.get('/health')
-        def health():
-            return {'status': 'ok'}
-    checks:
-      - code_contains:
-          file: workspace3/backend/main.py
-          pattern: "/health"
-
-  - id: simulate_endpoint
-    title: "Add /simulate Endpoint"
-    description: "Add POST /simulate that accepts JSON data and returns simulation results."
-    hint: |
-      Add:
-        from pydantic import BaseModel
-        class SimRequest(BaseModel):
-            data: list[list[float]]
-            steps: int = 10
-
-        @app.post('/simulate')
-        def simulate(req: SimRequest):
-            # run your simulation here
-            return {'result': [...]}
-    checks:
-      - code_contains:
-          file: workspace3/backend/main.py
-          pattern: "/simulate"
-
-  - id: frontend_uses_backend
-    title: "Connect Frontend to Backend"
-    description: "Update workspace3/app.py to call the backend via HTTP using BACKEND_URL env var."
-    hint: |
-      In app.py:
-        import os, requests
-        BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:8000')
-        response = requests.post(f'{BACKEND_URL}/simulate', json={...})
-    checks:
-      - file_exists: workspace3/app.py
-      - code_contains:
-          file: workspace3/app.py
-          pattern: "BACKEND_URL"
-
-  - id: api_docs
-    title: "Document the API"
-    description: "Create or update workspace3/README.md with API usage and how to run both services."
-    hint: |
-      In README.md describe:
-        # Running
-        uvicorn backend.main:app --port 8000
-        streamlit run app.py
-        # API
-        POST /simulate — accepts {data: [[...]], steps: N}
-    checks:
-      - file_exists: workspace3/README.md
-      - markdown_contains:
-          file: workspace3/README.md
-          terms: ["/health", "/simulate"]
-      - markdown_not_contains:
-          file: workspace3/README.md
-          terms: ["Replace this README.md with instructions for your workspace."]
-
-  - id: pydantic_schema
-    title: "Validate Input with Pydantic"
-    description: "Define a Pydantic model for the /simulate request body so bad input is rejected automatically."
-    hint: |
-      from pydantic import BaseModel, Field
-      class SimRequest(BaseModel):
-          data: list[list[float]]
-          steps: int = Field(default=10, ge=1, le=1000)
-    checks:
-      - python_import:
-          file: workspace3/backend/main.py
-          module: pydantic
-
-    hint: "Create workspace3/requirements.md with a short description of your app. Make sure it mentions the words 'csv', 'simulation', and 'plot'."
+      Open requirements.md and answer the questions. For a live dashboard:
+        ## User — e.g. "Lab technicians running tests"
+        ## Purpose — e.g. "Reserve instruments and track live measurements"
     checks:
       - file_exists: workspace3/requirements.md
       - markdown_contains:
           file: workspace3/requirements.md
-          terms: [csv, simulation, plot]
+          terms: ["## User", "## Must show", "## Must not show"]
+
+  - id: api_running
+    title: "Start the Mock API Server"
+    description: "Run the mock API server on port 8003. The supervisor probes the port live."
+    hint: |
+      In a terminal window in workspace3/, run:
+        uvicorn api_server:app --port 8003 --reload
+      Keep it running while you build your client and dashboard!
+    checks:
+      - port_open:
+          host: localhost
+          port: 8003
+
+  - id: api_contract
+    title: "Document the API Contract"
+    description: "Create workspace3/API_CONTRACT.md explaining the endpoints you discovered in Swagger."
+    hint: |
+      Create workspace3/API_CONTRACT.md. Document at least these endpoint patterns:
+        - GET /equipment
+        - POST /equipment/{id}/run
+        - GET /runs/{id}
+    checks:
+      - file_exists: workspace3/API_CONTRACT.md
+      - markdown_contains:
+          file: workspace3/API_CONTRACT.md
+          terms: ["/equipment", "/runs"]
+
+  - id: client_created
+    title: "Create Equipment Client"
+    description: "Create workspace3/equipment_client.py with list_equipment and get_equipment functions."
+    hint: |
+      Create workspace3/equipment_client.py:
+        def list_equipment():
+            ...
+        def get_equipment(equipment_id):
+            ...
+    checks:
+      - file_exists: workspace3/equipment_client.py
+      - function_exists:
+          file: workspace3/equipment_client.py
+          function: list_equipment
+      - function_exists:
+          file: workspace3/equipment_client.py
+          function: get_equipment
+
+  - id: client_uses_requests
+    title: "Call API with requests"
+    description: "Verify your client uses the requests library to communicate with the mock API."
+    hint: |
+      In equipment_client.py, import requests and perform HTTP calls:
+        import requests
+        # ...
+        response = requests.get('http://localhost:8003/equipment')
+        return response.json()
+    checks:
+      - python_import:
+          file: workspace3/equipment_client.py
+          module: requests
+      - code_contains:
+          file: workspace3/equipment_client.py
+          pattern: "requests.get"
 
   - id: app_created
     title: "Create Streamlit App"
-    description: "Create workspace3/app.py that imports streamlit."
-    hint: "Create workspace3/app.py and start with: import streamlit as st  — then add st.title('My App')"
+    description: "Create workspace3/app.py that imports streamlit and your client."
+    hint: |
+      Create workspace3/app.py:
+        import streamlit as st
+        import equipment_client
+        st.title('Live Equipment Dashboard')
     checks:
       - file_exists: workspace3/app.py
       - python_import:
           file: workspace3/app.py
           module: streamlit
-
-  - id: csv_upload
-    title: "CSV Upload Feature"
-    description: "Use st.file_uploader() in your app to let users upload a CSV file."
-    hint: "Add a file uploader to app.py: uploaded = st.file_uploader('Upload CSV', type='csv')"
-    checks:
-      - file_exists: workspace3/app.py
       - code_contains:
           file: workspace3/app.py
-          pattern: "file_uploader"
+          pattern: "equipment_client"
 
-  - id: simulation
-    title: "Implement Simulation"
-    description: "Implement a function called run_simulation(input_df, steps) in your app."
+  - id: app_shows_equipment
+    title: "Display Equipment List"
+    description: "Your app.py must call list_equipment() to fetch and display the live dashboard list."
     hint: |
-      Add this function to app.py:
-        def run_simulation(input_df, steps: int):
-            # your simulation logic here
-            return result_df
+      In app.py, fetch the data:
+        equipment = equipment_client.list_equipment()
+        # display it in Streamlit
     checks:
-      - file_exists: workspace3/app.py
-      - function_exists:
-          file: workspace3/app.py
-          function: run_simulation
-
-  - id: plot_output
-    title: "Plot Output"
-    description: "Display a plot/chart in your app using st.line_chart, st.bar_chart, or matplotlib."
-    hint: "Use st.line_chart(df) or import matplotlib and use st.pyplot(fig) to display results."
-    checks:
-      - file_exists: workspace3/app.py
       - code_contains:
           file: workspace3/app.py
-          pattern: "chart"
+          pattern: "list_equipment"
 
-  - id: tests
-    title: "Write Tests"
-    description: "Create workspace3/tests/ with at least one pytest test for run_simulation."
+  - id: app_has_reservation
+    title: "Implement Reservation Feature"
+    description: "Ensure your client/app includes the reserve_equipment capability."
     hint: |
-      Create workspace3/tests/test_simulation.py:
-        import pandas as pd
-        from app import run_simulation
+      In equipment_client.py:
+        def reserve_equipment(equipment_id, user, date):
+            response = requests.post(f'.../equipment/{equipment_id}/reserve', json=...)
+            return response.json()
+      In app.py, add form fields to let users trigger this reservation.
+    checks:
+      - code_contains:
+          file: workspace3/equipment_client.py
+          pattern: "reserve_equipment"
+      - code_contains:
+          file: workspace3/app.py
+          pattern: "reserve"
 
-        def test_run_simulation():
-            df = pd.DataFrame({'value': [1, 2, 3]})
-            result = run_simulation(df, steps=5)
-            assert result is not None
+  - id: tests_pass
+    title: "Make Tests Pass"
+    description: "Run pytest tests/ with the mock API running. Make all provided test assertions pass."
+    hint: |
+      Make sure the mock API server is running on port 8003.
+      Run in terminal: pytest tests/
+      Implement get_run_status, start_run, and get_run_result in equipment_client.py.
     checks:
       - dir_exists: workspace3/tests
       - pytest: workspace3/tests
 
-  - id: documentation
-    title: "Add Documentation"
-    description: "Create workspace3/README.md describing how to run your app."
-    hint: "Create workspace3/README.md with setup instructions: how to install dependencies and run the app."
+  - id: readme_written
+    title: "Write README Documentation"
+    description: "Create workspace3/README.md with setup instructions for both the mock server and the Streamlit app."
+    hint: |
+      Create README.md:
+        # Live Lab Equipment Dashboard
+        ## Setup
+        uvicorn api_server:app --port 8003
+        streamlit run app.py
     checks:
       - file_exists: workspace3/README.md
+      - markdown_contains:
+          file: workspace3/README.md
+          terms: ["api_server", "streamlit run app.py"]
       - markdown_not_contains:
           file: workspace3/README.md
-          terms: [Replace this README.md with instructions for your workspace.]
-
-  - id: final
-    title: "Final Validation"
-    description: "All required files exist and the simulation function is implemented."
-    hint: "Complete all previous steps — check each one above for what's still missing."
-    checks:
-      - file_exists: workspace3/app.py
-      - file_exists: workspace3/README.md
-      - file_exists: workspace3/requirements.md
-      - function_exists:
-          file: workspace3/app.py
-          function: run_simulation
-      - code_contains:
-          file: workspace3/app.py
-          pattern: "file_uploader"
+          terms: ["Replace this README.md with instructions for your workspace."]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Convenience launcher for the Vibecoding Training Platform.
+Convenience launcher for the AI Coding Training Platform.
 Equivalent to: uvicorn main:app --host 0.0.0.0 --port 10000 --reload
 """
 import subprocess

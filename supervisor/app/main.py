@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI):
             pass
 
 
-app = FastAPI(title="Vibecoding Training Platform", lifespan=lifespan)
+app = FastAPI(title="AI Coding Training Platform", lifespan=lifespan)
 app.include_router(api_router, prefix="/api")
 app.include_router(ws_router)
 

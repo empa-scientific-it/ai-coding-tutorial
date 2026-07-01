@@ -1,6 +1,4 @@
-***
-
-# Curriculum: Exercises 1 & 2
+# Curriculum: Exercises 1, 2 & 3
 
 ## Structure Principle (applies to all exercises)
 
@@ -125,6 +123,59 @@ Learners must:
 
 ***
 
+# 🧪 Exercise 3 — API Integration: "Live Lab Equipment Dashboard"
+
+## 🎯 Theme
+
+**API discovery, HTTP client consumption, polling asynchronous state, data plotting** — integrating with live backend APIs.
+
+## 🧩 Scenario
+
+> "A central lab equipment service exists. Your team needs an internal dashboard. Your task is to discover the API docs, build a Python client module to wrap the endpoints, make sure all tests pass, and implement a live dashboard that polls for measurement runs."
+
+## ✅ Starting state
+
+The learner receives:
+
+* `api_server.py` — a mock FastAPI equipment server running on port 8003
+* `tests/test_client.py` — client test suite (all skipped/failing initially)
+* `requirements.md` — empty template
+* `requirements.txt` — Python dependencies
+
+## ✅ Tasks
+
+Learners must:
+
+* Start the mock API and explore the OpenAPI/Swagger docs
+* Document endpoints in `API_CONTRACT.md`
+* Create `equipment_client.py` using `requests` to consume the API (list, detail, reserve, run, poll)
+* Run `pytest tests/` and make all client tests pass
+* Create `app.py` — a Streamlit dashboard that connects to `equipment_client.py` and supports reservations, measurement runs, live status polling, and plotting measurement data.
+* Fill out `requirements.md` and write `README.md`
+
+## 🧠 Terminology taught
+
+* OpenAPI / Swagger, endpoints
+* REST API, JSON payloads
+* HTTP Client, requests library (GET, POST, PATCH)
+* Polling, asynchronous job states (queued -> running -> completed)
+* API Contract, schema documentation
+
+## 🧪 System-testable milestones
+
+* `requirements.md` exists with User, Must show sections
+* `API_CONTRACT.md` exists and documents `/equipment` and `/runs` endpoints
+* `equipment_client.py` exists and defines client functions (`list_equipment`, `get_equipment`, `reserve_equipment`, `start_run`, `get_run_status`, `get_run_result`)
+* `equipment_client.py` imports `requests` and calls `requests.get`
+* `app.py` imports `streamlit` and `equipment_client`, calls `list_equipment`
+* `app.py` and `equipment_client.py` implement reservation (`reserve`)
+* `pytest workspace3/tests` passes (when the mock API is running on port 8003)
+* `README.md` exists and mentions `api_server` and `streamlit run app.py`
+
+> **Goal:** "I can discover unfamiliar APIs, build a reliable client module, run integration tests, and build an app that coordinates asynchronous polling."
+
+***
+
 # Terminology Split
 
 ## Exercise 1 (HTML + Requirements)
@@ -142,6 +193,13 @@ Learners must:
 * JSON, data format, file paths
 * pytest, assertions, test-driven fixing
 
+## Exercise 3 (API Client + Polling)
+
+* OpenAPI / Swagger, REST API endpoints
+* requests library, HTTP GET / POST / PATCH
+* Polling, async jobs (queued/running/completed)
+* API contract, schema documentation
+
 ***
 
 # Practical Implementation Tip (for your supervisor)
@@ -150,6 +208,6 @@ To keep everything testable and consistent, define:
 
 * **exercise-level "contracts"** (required files, required code patterns)
 * a `rubric.yaml` per exercise
-* checks that validate each bug fix independently
+* checks that validate each step independently
 
 ***
