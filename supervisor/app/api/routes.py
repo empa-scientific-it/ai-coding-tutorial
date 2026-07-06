@@ -54,9 +54,9 @@ async def probe(
     from urllib.parse import urlparse
     parsed = urlparse(url)
     host = parsed.hostname or ""
-    safe_hosts = {"localhost", "127.0.0.1", "0.0.0.0", "::1"}
-    if not (host in safe_hosts or host.startswith("192.168.") or host.startswith("10.")):
-        raise HTTPException(status_code=403, detail="Probe is limited to localhost/LAN targets")
+    safe_hosts = {"localhost", "127.0.0.1", "0.0.0.0", "::1", "ai-coding.app.empa.ch"}
+    if not (host in safe_hosts or host.endswith(".empa.ch") or host.startswith("192.168.") or host.startswith("10.")):
+        raise HTTPException(status_code=403, detail="Probe is limited to localhost/LAN/Empa targets")
 
     def _do_request():
         try:

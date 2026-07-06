@@ -6,14 +6,16 @@ exercise:
   start_command: "cd workspace2 && code ."
 
 learning_goals:
+  - term: "Framework"
+    description: "A reusable software structure that provides conventions, components, and tools for building applications"
   - term: "Streamlit"
     description: "A Python framework that turns scripts into interactive web apps"
+  - term: "Best practices"
+    description: "Recommended ways of using tools or frameworks, often described in official documentation"
   - term: "Stack trace"
     description: "The chain of function calls shown when Python crashes — read it bottom-up"
   - term: "ModuleNotFoundError"
     description: "Python can't find the module you're trying to import — check the filename"
-  - term: "Silent failure"
-    description: "Code runs without errors but produces wrong or empty results — harder to debug than crashes"
   - term: "Bug"
     description: "An error in logic or configuration that causes incorrect behaviour"
   - term: "pytest"
@@ -37,7 +39,7 @@ steps:
       - file_exists: workspace2/requirements.md
       - markdown_contains:
           file: workspace2/requirements.md
-          terms: ["## User", "## Must show"]
+          terms: ["# User", "# Must show"]
 
   - id: fix_crash
     title: "Fix the Crash (Bug 1)"
@@ -57,7 +59,7 @@ steps:
     title: "Fix Empty Data (Bug 2)"
     description: "The app starts but shows no data. The file path is wrong."
     hint: |
-      The app tries to load data/lab_equipment.json but look in the data/ folder.
+      The app tries to load data/lab_equip.json but look in the data/ folder.
       What is the actual filename? Update DATA_PATH in app.py.
     checks:
       - file_exists: workspace2/app.py
@@ -104,6 +106,3 @@ steps:
       - markdown_contains:
           file: workspace2/README.md
           terms: ["streamlit run app.py"]
-      - markdown_not_contains:
-          file: workspace2/README.md
-          terms: ["Replace this README.md with instructions for your workspace."]

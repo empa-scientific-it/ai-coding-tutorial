@@ -12,7 +12,7 @@ The data is in `data/lab_equipment.md`.
 
 Look at the data file. It has many columns. **Not all of them belong on your page.**
 
-Fill out `requirements.md` first:
+Fill out a `requirements.md` first:
 - Who is this page for?
 - What do they need to see?
 - What would be confusing or unnecessary?
@@ -35,7 +35,8 @@ Build an HTML page that displays the equipment data as a table. Only include the
 
 ### 4. Create style.css
 
-Style your page so it's easy to read. Consider using colors to highlight equipment that needs attention.
+Style your page so it's easy to read. Consider using colors to highlight equipment that needs attention. 
+As a bonus try to keep the theme close to Empa colors white and darkred.
 
 ### 5. Write a README
 
@@ -46,6 +47,8 @@ Create `README.md` explaining how to open and use the page.
 ## Opening your page
 
 Just open `index.html` in your browser. No server needed.
+
+Your workspace should at least contain the following structure.
 
 ```
 workspace1/

@@ -3,11 +3,11 @@
 
 import streamlit as st
 from datetime import date
-from helpers import load_equipment, filter_by_status, get_attention_needed, add_reservation
+from utils import load_equipment, filter_by_status, get_attention_needed, add_reservation
 
 
 # ── Config ────────────────────────────────────────────────────────────────────
-DATA_PATH = "data/equipment.json"
+DATA_PATH = "data/lab_equip.json"
 
 # ── App ───────────────────────────────────────────────────────────────────────
 st.set_page_config(page_title="Lab Equipment Manager", layout="wide")

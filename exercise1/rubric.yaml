@@ -29,11 +29,16 @@ steps:
         ## Purpose — e.g. "Quick overview of what's available and what needs attention"
         ## Must show — e.g. "name, room, status, next inspection"
         ## Must not show — e.g. "config_specs, parts (too technical)"
+        ## Make sure to handle confidential data properly
     checks:
       - file_exists: workspace1/requirements.md
       - markdown_contains:
           file: workspace1/requirements.md
-          terms: ["## User", "## Must show", "## Must not show"]
+          terms: ["available", "needs attention", "room"]
+      - markdown_contains:
+          file: workspace1/requirements.md
+          terms: ["maintainer_personal_email", "email"]
+
 
   - id: html_created
     title: "Create the HTML Page"
@@ -56,6 +61,38 @@ steps:
       - code_contains:
           file: workspace1/index.html
           pattern: "Climate Chamber"
+
+
+  - id: all_equipment_included
+    title: "Include All Equipment"
+    description: "The dashboard must include all 8 instruments from the data file."
+    hint: |
+      Check data/lab_equipment.md and make sure every instrument appears in index.html.
+    checks:
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "Climate Chamber A"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "Tensile Tester T5"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "Optical Microscope M2"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "SEM Quanta 250"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "XRD Bruker D8"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "Rheometer MCR 302"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "3D Printer Ultimaker S5"
+      - code_contains:
+          file: workspace1/index.html
+          pattern: "UV-Vis Spectrophotometer"
 
   - id: css_created
     title: "Add Styling"

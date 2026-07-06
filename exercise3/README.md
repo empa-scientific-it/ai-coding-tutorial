@@ -1,54 +1,41 @@
-# Exercise 3 — API + Collaboration
+# Exercise 3 — Live Lab Equipment Dashboard
 
-> **Scenario:** Other teams want to reuse your simulation. Split it into a FastAPI backend and connect your Streamlit app to it.
+## Overview
 
-## Your Tasks
+Students build a full-stack laboratory dashboard that connects to a live REST API.
 
-1. Create `backend/main.py` — a FastAPI server with `/health` and `/simulate` endpoints
-2. Add a Pydantic model to validate the `/simulate` request body
-3. Update `app.py` to call the backend via HTTP (use `BACKEND_URL` env var)
-4. Document the API in this README
+Unlike previous exercises, students do not create a mock backend. Instead, they consume an existing laboratory equipment API and build their own application around it.
 
-## Running Both Services
+The solution consists of:
 
-```bash
-pip install fastapi uvicorn requests streamlit pydantic
+- FastAPI backend
+- HTML/CSS/JavaScript frontend
+- SQLite persistence layer
+- Live connection to a remote API
 
-# Terminal 1 — backend
-uvicorn backend.main:app --port 8000 --reload
+The dashboard allows users to:
 
-# Terminal 2 — frontend
-BACKEND_URL=http://localhost:8000 streamlit run app.py
-```
+- Browse laboratory equipment
+- View equipment details
+- Reserve equipment
+- Start measurement runs
+- Track run progress
+- View measurement results
+- Store activity history in SQLite
 
-## Sample Request (test the API directly)
+## Learning Goals
 
-```bash
-curl -X POST http://localhost:8000/simulate \
-  -H 'Content-Type: application/json' \
-  -d '{"data": [[100, 200], [110, 210]], "steps": 5}'
-```
+- REST API consumption
+- FastAPI development
+- Dynamic frontend development
+- State management
+- Polling long-running jobs
+- SQLite persistence
+- Automated testing
 
-## Progress Dashboard
+## Architecture
 
-Open **http://localhost:10000** to track your progress.
+Browser → FastAPI → Live Equipment API
 
-## Your Task
-
-Build a data simulation app. Read the full task at [../exercise3/task.md](../exercise3/task.md).
-
-## Files to create
-
-| File | Purpose |
-|------|---------|
-| `app.py` | Main Streamlit application |
-| `requirements.md` | What your app does (describe CSV input, simulation, plot output) |
-| `README.md` | How to install and run your app |
-| `tests/test_simulation.py` | Tests for your simulation function |
-
-## Running your app
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+Base URL:
+https://ai-coding.app.empa.ch/lab-equipment

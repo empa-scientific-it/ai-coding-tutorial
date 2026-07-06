@@ -2,31 +2,28 @@
 
 ## Overview
 
-A colleague quickly built a Streamlit app for managing lab equipment. It has 3 bugs of increasing difficulty. Your job is to fix them, make the tests pass, and document your work.
+A colleague quickly built a Streamlit app for managing lab equipment. It has some bugs. Your job is to fix them, create reasonable tests, and document your work.
 
 ## Theme
 
 Debugging, reading error messages, understanding silent failures, running tests.
 
-## Bug Difficulty
+## Bugs in the Code
 
 1. **Import crash** — immediate error, clear stack trace → teaches reading error messages
 2. **Filename mismatch** — app runs but shows empty → teaches investigating silent failures
 3. **Logic error** — feature works partially → teaches reading and understanding code
 
-## Workspace Structure
+## Current Workspace Structure
 
 ```
 workspace2/
-├── app.py                    ← buggy Streamlit app
-├── helpers.py                ← helper functions (also buggy)
 ├── data/
 │   └── equipment.json        ← equipment data (JSON)
-├── tests/
-│   └── test_equipment.py     ← tests (some fail initially)
+├── app.py                    ← buggy Streamlit app
+├── helpers.py                ← helper functions (also buggy)
 ├── requirements.md           ← fill this in
-├── requirements.txt          ← Python dependencies
-└── README.md                 ← write this
+└── requirements.txt          ← Python dependencies
 ```
 
 ## How to Start

@@ -1,176 +1,269 @@
 exercise:
   id: ex3
   title: "Exercise 3 — Live Lab Equipment Dashboard"
-  scenario: "Discover a mock API via Swagger, implement an HTTP client module to consume it, test it, and build an interactive Streamlit dashboard."
+  scenario: "Build a FastAPI application with an HTML/JavaScript frontend that consumes a live laboratory equipment API and stores user activity in SQLite."
   workspace: workspace3
   start_command: "cd workspace3 && code ."
 
 learning_goals:
-  - term: "OpenAPI / Swagger"
-    description: "Standard documentation format for REST APIs allowing interactive exploration"
-  - term: "REST API client"
-    description: "Code that interacts with an external web service by making HTTP requests"
-  - term: "requests library"
-    description: "Standard Python library for making HTTP requests (GET, POST, etc.) easily"
+  - term: "REST API Consumption"
+    description: "Use an existing API rather than building a mock backend"
+  - term: "FastAPI"
+    description: "Create a backend that serves pages and proxies API requests"
+  - term: "Pydantic"
+    description: "Validate incoming request payloads"
+  - term: "Frontend State"
+    description: "Track selected equipment, jobs and results in JavaScript"
   - term: "Polling"
-    description: "Periodically making API requests to check the state of a long-running background task"
-  - term: "HTTP client methods"
-    description: "GET (retrieve data), POST (create/action), PATCH (update parts of data)"
-  - term: "API Contract"
-    description: "The agreed structure of request parameters and response data between client and server"
+    description: "Periodically check the status of long-running jobs"
+  - term: "SQLite"
+    description: "Persist application activity locally"
+  - term: "Dynamic UI"
+    description: "Update HTML content without reloading the page"
 
 api_endpoints:
-  - label: "Mock API Health Check"
+  - label: "Equipment List"
     method: GET
-    url: "http://localhost:8003/equipment"
-    description: "Confirm the mock equipment API server is running on port 8003."
+    url: "https://ai-coding.app.empa.ch/lab-equipment/equipment"
 
 steps:
+
   - id: requirements_filled
-    title: "Fill Out Requirements"
-    description: "Fill in all sections of workspace3/requirements.md."
-    hint: |
-      Open requirements.md and answer the questions. For a live dashboard:
-        ## User — e.g. "Lab technicians running tests"
-        ## Purpose — e.g. "Reserve instruments and track live measurements"
+    title: "Requirements Completed"
     checks:
       - file_exists: workspace3/requirements.md
       - markdown_contains:
           file: workspace3/requirements.md
-          terms: ["## User", "## Must show", "## Must not show"]
+          terms:
+            - "## User"
+            - "## Functional Requirements"
+            - "## Non-Functional Requirements"
 
-  - id: api_running
-    title: "Start the Mock API Server"
-    description: "Run the mock API server on port 8003. The supervisor probes the port live."
-    hint: |
-      In a terminal window in workspace3/, run:
-        uvicorn api_server:app --port 8003 --reload
-      Keep it running while you build your client and dashboard!
+  - id: fastapi_created
+    title: "FastAPI Backend Created"
     checks:
-      - port_open:
-          host: localhost
-          port: 8003
+      - file_exists: workspace3/backend/main.py
+      - python_import:
+          file: workspace3/backend/main.py
+          module: fastapi
 
-  - id: api_contract
-    title: "Document the API Contract"
-    description: "Create workspace3/API_CONTRACT.md explaining the endpoints you discovered in Swagger."
-    hint: |
-      Create workspace3/API_CONTRACT.md. Document at least these endpoint patterns:
-        - GET /equipment
-        - POST /equipment/{id}/run
-        - GET /runs/{id}
+  - id: health_endpoint
+    title: "Health Endpoint"
     checks:
-      - file_exists: workspace3/API_CONTRACT.md
-      - markdown_contains:
-          file: workspace3/API_CONTRACT.md
-          terms: ["/equipment", "/runs"]
+      - code_contains:
+          file: workspace3/backend/main.py
+          pattern: "/health"
 
-  - id: client_created
-    title: "Create Equipment Client"
-    description: "Create workspace3/equipment_client.py with list_equipment and get_equipment functions."
-    hint: |
-      Create workspace3/equipment_client.py:
-        def list_equipment():
-            ...
-        def get_equipment(equipment_id):
-            ...
+  - id: api_client_created
+    title: "API Client Module"
     checks:
-      - file_exists: workspace3/equipment_client.py
+      - file_exists: workspace3/backend/api_client.py
+
+  - id: api_client_requests
+    title: "Uses Requests Or HTTPX"
+    checks:
+      - any:
+          - python_import:
+              file: workspace3/backend/api_client.py
+              module: requests
+          - python_import:
+              file: workspace3/backend/api_client.py
+              module: httpx
+
+  - id: api_client_list_equipment
+    title: "List Equipment Function"
+    checks:
       - function_exists:
-          file: workspace3/equipment_client.py
-          function: list_equipment
-      - function_exists:
-          file: workspace3/equipment_client.py
+          file: workspace3/backend/api_client.py
           function: get_equipment
 
-  - id: client_uses_requests
-    title: "Call API with requests"
-    description: "Verify your client uses the requests library to communicate with the mock API."
-    hint: |
-      In equipment_client.py, import requests and perform HTTP calls:
-        import requests
-        # ...
-        response = requests.get('http://localhost:8003/equipment')
-        return response.json()
+  - id: api_client_detail
+    title: "Equipment Detail Function"
     checks:
-      - python_import:
-          file: workspace3/equipment_client.py
-          module: requests
-      - code_contains:
-          file: workspace3/equipment_client.py
-          pattern: "requests.get"
+      - function_exists:
+          file: workspace3/backend/api_client.py
+          function: get_equipment_detail
 
-  - id: app_created
-    title: "Create Streamlit App"
-    description: "Create workspace3/app.py that imports streamlit and your client."
-    hint: |
-      Create workspace3/app.py:
-        import streamlit as st
-        import equipment_client
-        st.title('Live Equipment Dashboard')
+  - id: reservation_function
+    title: "Reservation Function"
     checks:
-      - file_exists: workspace3/app.py
-      - python_import:
-          file: workspace3/app.py
-          module: streamlit
-      - code_contains:
-          file: workspace3/app.py
-          pattern: "equipment_client"
+      - function_exists:
+          file: workspace3/backend/api_client.py
+          function: reserve_equipment
 
-  - id: app_shows_equipment
-    title: "Display Equipment List"
-    description: "Your app.py must call list_equipment() to fetch and display the live dashboard list."
-    hint: |
-      In app.py, fetch the data:
-        equipment = equipment_client.list_equipment()
-        # display it in Streamlit
+  - id: run_function
+    title: "Run Function"
     checks:
-      - code_contains:
-          file: workspace3/app.py
-          pattern: "list_equipment"
+      - function_exists:
+          file: workspace3/backend/api_client.py
+          function: start_run
 
-  - id: app_has_reservation
-    title: "Implement Reservation Feature"
-    description: "Ensure your client/app includes the reserve_equipment capability."
-    hint: |
-      In equipment_client.py:
-        def reserve_equipment(equipment_id, user, date):
-            response = requests.post(f'.../equipment/{equipment_id}/reserve', json=...)
-            return response.json()
-      In app.py, add form fields to let users trigger this reservation.
+  - id: polling_function
+    title: "Polling Function"
+    checks:
+      - function_exists:
+          file: workspace3/backend/api_client.py
+          function: get_run_status
+
+  - id: results_function
+    title: "Result Function"
+    checks:
+      - function_exists:
+          file: workspace3/backend/api_client.py
+          function: get_run_result
+
+  - id: models_created
+    title: "Pydantic Models"
+    checks:
+      - file_exists: workspace3/backend/models.py
+      - code_contains:
+          file: workspace3/backend/models.py
+          pattern: "BaseModel"
+
+  - id: sqlite_created
+    title: "SQLite Layer"
+    checks:
+      - file_exists: workspace3/backend/database.py
+      - code_contains:
+          file: workspace3/backend/database.py
+          pattern: "sqlite3"
+
+  - id: html_frontend
+    title: "Frontend Created"
+    checks:
+      - file_exists: workspace3/templates/index.html
+
+  - id: javascript_created
+    title: "Frontend JavaScript"
+    checks:
+      - file_exists: workspace3/static/app.js
+
+  - id: css_created
+    title: "Frontend Styling"
+    checks:
+      - file_exists: workspace3/static/style.css
+
+  - id: equipment_list_ui
+    title: "Equipment Display"
     checks:
       - code_contains:
-          file: workspace3/equipment_client.py
-          pattern: "reserve_equipment"
+          file: workspace3/static/app.js
+          pattern: "/api/equipment"
+
+  - id: equipment_selection
+    title: "Equipment Details"
+    checks:
       - code_contains:
-          file: workspace3/app.py
+          file: workspace3/static/app.js
+          pattern: "selectedEquipment"
+
+  - id: reservation_ui
+    title: "Reservation Feature"
+    checks:
+      - code_contains:
+          file: workspace3/static/app.js
           pattern: "reserve"
 
-  - id: tests_pass
-    title: "Make Tests Pass"
-    description: "Run pytest tests/ with the mock API running. Make all provided test assertions pass."
-    hint: |
-      Make sure the mock API server is running on port 8003.
-      Run in terminal: pytest tests/
-      Implement get_run_status, start_run, and get_run_result in equipment_client.py.
+  - id: run_ui
+    title: "Measurement Run Feature"
+    checks:
+      - code_contains:
+          file: workspace3/static/app.js
+          pattern: "/run"
+
+  - id: polling_implemented
+    title: "Polling Logic"
+    checks:
+      - any:
+          - code_contains:
+              file: workspace3/static/app.js
+              pattern: "setInterval"
+          - code_contains:
+              file: workspace3/static/app.js
+              pattern: "setTimeout"
+
+  - id: results_displayed
+    title: "Results Display"
+    checks:
+      - code_contains:
+          file: workspace3/static/app.js
+          pattern: "/result"
+
+  - id: history_endpoint
+    title: "History Endpoint"
+    checks:
+      - code_contains:
+          file: workspace3/backend/main.py
+          pattern: "/api/history"
+
+  - id: sqlite_history
+    title: "History Storage"
+    checks:
+      - code_contains:
+          file: workspace3/backend/database.py
+          pattern: "activity_history"
+
+  - id: tests_created
+    title: "Tests Added"
     checks:
       - dir_exists: workspace3/tests
-      - pytest: workspace3/tests
+
+  - id: pytest_present
+    title: "Pytest Tests"
+    checks:
+      - any:
+          - file_exists: workspace3/tests/test_api_client.py
+          - file_exists: workspace3/tests/test_main.py
 
   - id: readme_written
-    title: "Write README Documentation"
-    description: "Create workspace3/README.md with setup instructions for both the mock server and the Streamlit app."
-    hint: |
-      Create README.md:
-        # Live Lab Equipment Dashboard
-        ## Setup
-        uvicorn api_server:app --port 8003
-        streamlit run app.py
+    title: "README Written"
     checks:
       - file_exists: workspace3/README.md
       - markdown_contains:
           file: workspace3/README.md
-          terms: ["api_server", "streamlit run app.py"]
-      - markdown_not_contains:
-          file: workspace3/README.md
-          terms: ["Replace this README.md with instructions for your workspace."]
+          terms:
+            - "https://ai-coding.app.empa.ch/lab-equipment"
+            - "FastAPI"
+            - "SQLite"
+
+  - id: streamlit_not_used
+    title: "No Streamlit Used"
+    checks:
+      - file_not_contains:
+          file: workspace3/backend/main.py
+          terms:
+            - "streamlit"
+
+bonus:
+
+  - id: filtering
+    title: "Equipment Filtering"
+    checks:
+      - code_contains:
+          file: workspace3/static/app.js
+          pattern: "filter"
+
+  - id: search
+    title: "Equipment Search"
+    checks:
+      - code_contains:
+          file: workspace3/static/app.js
+          pattern: "search"
+
+  - id: charting
+    title: "Result Visualization"
+    checks:
+      - any:
+          - code_contains:
+              file: workspace3/templates/index.html
+              pattern: "chart"
+          - code_contains:
+              file: workspace3/static/app.js
+              pattern: "Chart"
+
+  - id: environment_configuration
+    title: "Configurable API URL"
+    checks:
+      - code_contains:
+          file: workspace3/backend/api_client.py
+          pattern: "LAB_EQUIPMENT_API_URL"
